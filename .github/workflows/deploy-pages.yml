@@ -28,7 +28,7 @@ jobs:
       - run: npm run verify
         env:
           SITE_URL: https://faruk-alam.github.io
-          BASE_PATH: /24hplanner/
+          BASE_PATH: /lifebalance/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

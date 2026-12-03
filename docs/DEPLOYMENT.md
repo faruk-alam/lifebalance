@@ -36,7 +36,7 @@ git push -u origin master
 
 ## 4. GitHub Pages deployment
 
-In repository **Settings → Pages**, select **GitHub Actions** as the source. Push to `master` or run **Actions → Deploy to GitHub Pages** manually. The workflow builds with `SITE_URL=https://faruk-alam.github.io` and `BASE_PATH=/24hplanner/`, verifies the result, and deploys to `https://faruk-alam.github.io/24hplanner/`. Change both values in the workflow if the repository or deployment URL changes.
+In repository **Settings → Pages**, select **GitHub Actions** as the source. Push to `master` or run **Actions → Deploy to GitHub Pages** manually. The workflow builds with `SITE_URL=https://faruk-alam.github.io` and `BASE_PATH=/lifebalance/`, verifies the result, and deploys to `https://faruk-alam.github.io/lifebalance/`. Change both values in the workflow if the repository or deployment URL changes.
 
 The contact email is still a placeholder; replace it in `src/data/site.ts` before announcing the site.
 
