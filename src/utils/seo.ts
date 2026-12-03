@@ -1,4 +1,5 @@
 import { SITE } from '../data/site';
+import { withBase } from './paths';
 
 export interface Crumb {
   label: string;
@@ -6,7 +7,7 @@ export interface Crumb {
 }
 
 export function absoluteUrl(path: string, site: URL | string): string {
-  return new URL(path, site).href;
+  return new URL(withBase(path), site).href;
 }
 
 /** Serialises JSON-LD safely for embedding inside a <script> element. */

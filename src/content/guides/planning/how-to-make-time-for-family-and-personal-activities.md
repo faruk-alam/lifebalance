@@ -15,21 +15,21 @@ the evening. Protecting it starts with knowing how much you have.
 
 ## Measure your personal time
 
-Use the [personal time calculator](/personal-time-calculator/) to estimate a typical week: meals together, family time, reading, hobbies and rest. Seeing
+Use the [personal time calculator](../../personal-time-calculator/) to estimate a typical week: meals together, family time, reading, hobbies and rest. Seeing
 "7 hours of family time a week" is more useful than a vague feeling that there is "never enough".
 
 ## Find the time that is leaking away
 
 Compare personal time with work and chores. Two common sources of hidden time are:
 
-- **Chores done in many small pieces.** The [household chores calculator](/household-chores-calculator/) often shows several hours a week in tasks of 10–15
+- **Chores done in many small pieces.** The [household chores calculator](../../household-chores-calculator/) often shows several hours a week in tasks of 10–15
   minutes. Batching or sharing them can free a whole evening.
 - **Low-value screen time.** Not all screen time is a problem — a film with family is family time. The question is whether it feels restful or simply
   fills gaps.
 
 ## Schedule personal time like an appointment
 
-Activities with a fixed slot are more likely to happen. In the [daily schedule planner](/daily-schedule-planner/), block regular family time, a hobby
+Activities with a fixed slot are more likely to happen. In the [daily schedule planner](../../daily-schedule-planner/), block regular family time, a hobby
 evening or a weekend walk just as you would a meeting. If something has to move, move it rather than delete it.
 
 ## Share the load

@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../utils/paths';
 import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 import SchedulePlanner from '../components/calculators/SchedulePlanner.astro';
 
@@ -97,7 +98,7 @@ const faqs = [
     <h2>Schedule planner or 24-hour calculator?</h2>
     <p>
       Use this planner when <em>timing</em> matters: fitting exercise around work, planning a shift pattern, or finding a quiet hour. Use the
-      <a href="/24-hour-calculator/">24-hour calculator</a> when you only want to know how much time each activity takes in total.
+      <a href={withBase('/24-hour-calculator/')}>24-hour calculator</a> when you only want to know how much time each activity takes in total.
     </p>
   </Fragment>
 </CalculatorLayout>

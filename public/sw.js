@@ -59,7 +59,7 @@ async function networkFirstPage(request) {
     }
     return response;
   } catch {
-    const cached = (await caches.match(request, { ignoreSearch: true })) || (await caches.match('/offline/'));
+    const cached = (await caches.match(request, { ignoreSearch: true })) || (await caches.match(new URL('offline/', self.registration.scope).href));
     return cached || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
   }
 }
@@ -89,11 +89,12 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname === '/sw.js') return;
+  const base = new URL(self.registration.scope).pathname;
+  if (url.pathname === `${base}sw.js`) return;
 
   if (request.mode === 'navigate' || (request.headers.get('accept') || '').includes('text/html')) {
     event.respondWith(networkFirstPage(request));
-  } else if (url.pathname.startsWith('/_astro/')) {
+  } else if (url.pathname.startsWith(`${base}_astro/`)) {
     event.respondWith(cacheFirst(request));
   } else {
     event.respondWith(staleWhileRevalidate(request));

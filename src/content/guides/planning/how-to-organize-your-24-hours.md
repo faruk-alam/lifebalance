@@ -11,7 +11,7 @@ relatedTools:
 ---
 
 Everyone gets the same 1,440 minutes a day, but very few people know how theirs are actually spent. This guide walks through a simple, repeatable
-method: **measure, decide, then plan** — using nothing more than honest estimates and the [24-hour calculator](/24-hour-calculator/).
+method: **measure, decide, then plan** — using nothing more than honest estimates and the [24-hour calculator](../../24-hour-calculator/).
 
 ## Step 1: Measure a normal day before changing anything
 
@@ -22,7 +22,7 @@ Before you set goals, write down what a typical weekday looks like today. Not an
 - meals, including preparing and clearing up;
 - short tasks such as messages, errands and tidying.
 
-Enter each activity in the [24-hour calculator](/24-hour-calculator/). If your total is well under 24 hours, something is missing. If it is over 24 hours,
+Enter each activity in the [24-hour calculator](../../24-hour-calculator/). If your total is well under 24 hours, something is missing. If it is over 24 hours,
 some estimates are too generous or some activities overlap (for example, supervising children while cooking).
 
 ## Step 2: Group activities into a few categories
@@ -56,7 +56,7 @@ anticipate. The calculator shows this as unallocated time rather than an error.
 
 ## Step 5: Turn totals into a timetable
 
-An allocation tells you *how much*; it does not tell you *when*. Once the totals look right, move to the [daily schedule planner](/daily-schedule-planner/)
+An allocation tells you *how much*; it does not tell you *when*. Once the totals look right, move to the [daily schedule planner](../../daily-schedule-planner/)
 and give each activity a start and end time. The planner will highlight overlaps and free periods that the totals alone cannot show.
 
 ## A worked example

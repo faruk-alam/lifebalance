@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../utils/paths';
 import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 import SleepCalculator from '../components/calculators/SleepCalculator.astro';
 import SleepSources from '../components/SleepSources.astro';
@@ -62,7 +63,7 @@ const faqs = [
         <tr><td>07:30</td><td>00:15</td><td>23:45</td><td>23:15</td></tr>
       </tbody>
     </table>
-    <p>Want a full week view? Compare weekdays and weekends in the <a href="/sleep-calculator/#compare">sleep calculator</a>.</p>
+    <p>Want a full week view? Compare weekdays and weekends in the <a href={withBase('/sleep-calculator/#compare')}>sleep calculator</a>.</p>
   </Fragment>
 
   <Fragment slot="details">

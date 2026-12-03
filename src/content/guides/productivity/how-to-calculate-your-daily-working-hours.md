@@ -22,7 +22,7 @@ you follow the same steps every time.
 3. Subtract unpaid breaks: 525 − 45 = 480 minutes.
 4. Convert back: 480 ÷ 60 = **8 hours**.
 
-The [working hours calculator](/working-hours-calculator/) does exactly this.
+The [working hours calculator](../../working-hours-calculator/) does exactly this.
 
 ## Shifts that cross midnight
 
@@ -54,7 +54,7 @@ Only subtract **unpaid** breaks. If your contract pays for a 15-minute coffee br
 
 **Daily overtime = hours worked − contracted daily hours** (if positive). For example, 9 h 15 min worked on an 8-hour contract is 1 h 15 min overtime.
 
-Some contracts calculate overtime per week instead of per day. Use the [weekly working hours calculator](/weekly-working-hours-calculator/) to total your
+Some contracts calculate overtime per week instead of per day. Use the [weekly working hours calculator](../../weekly-working-hours-calculator/) to total your
 week and compare it with your contracted weekly hours.
 
 ## The rules depend on where you work

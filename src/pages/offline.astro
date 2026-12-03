@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../utils/paths';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
@@ -9,12 +10,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       This page isn’t available without a connection. These calculators were saved for offline use when you first visited DailyBalance:
     </p>
     <ul class="mt-6 grid gap-2 sm:grid-cols-2">
-      <li><a href="/24-hour-calculator/">24-hour calculator</a></li>
-      <li><a href="/daily-schedule-planner/">Daily schedule planner</a></li>
-      <li><a href="/sleep-calculator/">Sleep calculator</a></li>
-      <li><a href="/working-hours-calculator/">Working hours calculator</a></li>
-      <li><a href="/household-chores-calculator/">Household chores calculator</a></li>
-      <li><a href="/weekly-exercise-calculator/">Weekly exercise planner</a></li>
+      <li><a href={withBase('/24-hour-calculator/')}>24-hour calculator</a></li>
+      <li><a href={withBase('/daily-schedule-planner/')}>Daily schedule planner</a></li>
+      <li><a href={withBase('/sleep-calculator/')}>Sleep calculator</a></li>
+      <li><a href={withBase('/working-hours-calculator/')}>Working hours calculator</a></li>
+      <li><a href={withBase('/household-chores-calculator/')}>Household chores calculator</a></li>
+      <li><a href={withBase('/weekly-exercise-calculator/')}>Weekly exercise planner</a></li>
     </ul>
     <p class="mt-8"><button type="button" class="btn-primary" onclick="location.reload()">Try again</button></p>
   </div>

@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../utils/paths';
 import ProductGuideLayout, { type CriteriaSection } from '../layouts/ProductGuideLayout.astro';
 
 const sections: CriteriaSection[] = [
@@ -69,7 +70,7 @@ const sections: CriteriaSection[] = [
   related={['/sleep-calculator/', '/bedtime-calculator/', '/sleep-duration-calculator/']}
 >
   <p>
-    Before buying anything, check the basics: is your schedule giving you enough time in bed? The <a href="/bedtime-calculator/">bedtime calculator</a> helps
+    Before buying anything, check the basics: is your schedule giving you enough time in bed? The <a href={withBase('/bedtime-calculator/')}>bedtime calculator</a> helps
     you plan that. Products are most useful for specific problems — light, noise, comfort — so start with the problem you actually have.
   </p>
 </ProductGuideLayout>

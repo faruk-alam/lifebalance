@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../utils/paths';
 import ProseLayout from '../layouts/ProseLayout.astro';
 import { SITE } from '../data/site';
 ---
@@ -26,6 +27,6 @@ import { SITE } from '../data/site';
   <p>
     DailyBalance does not keep accounts or store your schedules on a server, so in most cases there is no personal data for us to access or delete. You
     can remove everything saved in your browser with “Delete my saved data” in the footer. For other privacy questions, see the
-    <a href="/privacy-policy/">privacy policy</a>.
+    <a href={withBase('/privacy-policy/')}>privacy policy</a>.
   </p>
 </ProseLayout>

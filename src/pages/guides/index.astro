@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../../utils/paths';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { GUIDE_CATEGORIES, type GuideCategory } from '../../data/guides';
@@ -34,7 +35,7 @@ const categories = (Object.keys(GUIDE_CATEGORIES) as GuideCategory[]).filter((c)
               .map((g) => (
                 <li class="card relative">
                   <h3 class="text-lg font-semibold">
-                    <a href={`/guides/${g.id}/`} class="text-slate-900 no-underline after:absolute after:inset-0 hover:underline dark:text-white">
+                    <a href={withBase(`/guides/${g.id}/`)} class="text-slate-900 no-underline after:absolute after:inset-0 hover:underline dark:text-white">
                       {g.data.title}
                     </a>
                   </h3>

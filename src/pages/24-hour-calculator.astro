@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../utils/paths';
 import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 import AllocationCalculator from '../components/calculators/AllocationCalculator.astro';
 
@@ -95,7 +96,7 @@ const faqs = [
     <p>
       A time allocation answers “how much?” — it does not say <em>when</em>. Two activities can share time in reality (listening to a podcast
       while commuting), which an allocation cannot show. When timing matters, build your day in the
-      <a href="/daily-schedule-planner/">daily schedule planner</a>, which uses start and end times and flags overlaps.
+      <a href={withBase('/daily-schedule-planner/')}>daily schedule planner</a>, which uses start and end times and flags overlaps.
     </p>
   </Fragment>
 </CalculatorLayout>

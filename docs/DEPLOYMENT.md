@@ -1,6 +1,6 @@
 # Deployment and maintenance
 
-DailyBalance builds to plain static files in `dist/`. Any static host works; these instructions cover GitHub + Hostinger shared hosting. No VPS or always-running Node.js process is required.
+DailyBalance builds to plain static files in `dist/`. These instructions cover GitHub Pages and Hostinger shared hosting. No VPS or always-running Node.js process is required.
 
 ## 1. Local development in VS Code
 
@@ -25,16 +25,22 @@ npm run preview    # serve dist/ at http://localhost:4321 (service worker active
 git init
 git add .
 git commit -m "Initial DailyBalance site"
-git branch -M main
+git branch -M master
 git remote add origin https://github.com/<you>/dailybalance.git
-git push -u origin main
+git push -u origin master
 ```
 
 - `.github/workflows/ci.yml` runs type checks, tests, build and verification on every push and pull request.
 - In **Settings → Secrets and variables → Actions → Variables**, add `SITE_URL` (e.g. `https://www.dailybalance.com`).
 - Never commit `.env`, FTP passwords or API keys. Use repository secrets.
 
-## 4. Hostinger deployment
+## 4. GitHub Pages deployment
+
+In repository **Settings → Pages**, select **GitHub Actions** as the source. Push to `master` or run **Actions → Deploy to GitHub Pages** manually. The workflow builds with `SITE_URL=https://faruk-alam.github.io` and `BASE_PATH=/24hplanner/`, verifies the result, and deploys to `https://faruk-alam.github.io/24hplanner/`. Change both values in the workflow if the repository or deployment URL changes.
+
+The contact email is still a placeholder; replace it in `src/data/site.ts` before announcing the site.
+
+## 5. Hostinger deployment
 
 ### Option A — GitHub Actions (recommended)
 
@@ -50,7 +56,7 @@ git push -u origin main
 
 `public/.htaccess` (copied into `dist/`) provides HTTPS redirect, trailing-slash normalisation, 301 redirects, the 404 page, compression, caching (`/_astro/` immutable, HTML and `sw.js` always revalidated) and security headers.
 
-## 5. Domain and HTTPS
+## 6. Domain and HTTPS
 
 1. Point the domain to Hostinger (nameservers, or A/CNAME records shown in hPanel → **Domains**).
 2. hPanel → **Security → SSL**: install the free SSL certificate.
@@ -58,20 +64,20 @@ git push -u origin main
 4. After HTTPS works everywhere, consider enabling the commented HSTS header.
 5. Rebuild and redeploy so canonical URLs and the sitemap use the final origin.
 
-## 6. Google Search Console
+## 7. Google Search Console
 
 1. Add a **Domain property** (DNS TXT verification — recommended) or a **URL-prefix property**. For the HTML-tag method, put the token in `SEARCH_CONSOLE.verificationToken` in `src/data/site.ts`, rebuild and deploy.
 2. Submit `https://<your-domain>/sitemap-index.xml` under **Sitemaps**.
 3. Use **URL Inspection** on the homepage and a few calculators; request indexing.
 4. Check **Pages** and **Core Web Vitals** reports weekly for the first month.
 
-## 7. Updating content
+## 8. Updating content
 
 - **New guide:** see [CONTENT.md](CONTENT.md). Commit → push → deploy.
 - **Calculator page text:** edit the page in `src/pages/`. Keep title/description unique (the verifier checks this).
 - **Changing a URL:** add the old → new mapping to `src/data/redirects.mjs` **and** a `RewriteRule` in `public/.htaccess`, update internal links, then deploy. Never reuse an old URL for different content.
 
-## 8. Maintaining dependencies
+## 9. Maintaining dependencies
 
 Monthly:
 
@@ -84,14 +90,14 @@ npm run verify
 
 For major upgrades (Astro, Tailwind, Vitest), read the release notes, upgrade one package at a time on a branch, and run `npm run verify` plus the manual QA checklist.
 
-## 9. Backups
+## 10. Backups
 
 - GitHub is the source of truth for code and content. Keep it private or public as you prefer, but always pushed.
 - `dist/` can always be regenerated; you do not need to back up the server copy.
 - Hostinger's automatic backups cover the hosting account; download one after major changes.
 - Users' saved schedules are on their own devices only — remind users they can export CSV files.
 
-## 10. Simple maintenance workflow (VS Code + Copilot)
+## 11. Simple maintenance workflow (VS Code + Copilot)
 
 1. `git pull`
 2. Create a branch: `git checkout -b update-<topic>`

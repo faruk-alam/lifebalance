@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { ADS, ANALYTICS, SEARCH_CONSOLE, SITE } from '../data/site';
+import { withBase } from '../utils/paths';
 import {
   breadcrumbSchema,
   formatPageTitle,
@@ -42,8 +43,8 @@ const {
 const site = Astro.site ?? new URL('https://www.dailybalance.example');
 const canonicalUrl = new URL(Astro.url.pathname, site).href;
 const fullTitle = formatPageTitle(title);
-const imageUrl = new URL(image, site).href;
-const isHome = Astro.url.pathname === '/';
+const imageUrl = new URL(withBase(image), site).href;
+const isHome = Astro.url.pathname === withBase('/');
 const crumbs: Crumb[] = isHome ? [] : [{ label: 'Home', href: '/' }, ...breadcrumbs];
 
 const graph = noindex
@@ -70,11 +71,11 @@ const gaId = ANALYTICS.ga4MeasurementId;
     {noindex && <meta name="robots" content="noindex, follow" />}
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content={SITE.themeColor} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={withBase('/favicon.ico')} sizes="32x32" />
+    <link rel="apple-touch-icon" href={withBase('/icons/apple-touch-icon.png')} />
+    <link rel="manifest" href={withBase('/manifest.webmanifest')} />
+    <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
 
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:locale" content={SITE.ogLocale} />

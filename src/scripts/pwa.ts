@@ -1,4 +1,5 @@
 import { track } from '../utils/analytics';
+import { withBase } from '../utils/paths';
 
 /**
  * Registers the service worker in production builds only, and offers a reload when a new version is waiting.
@@ -7,7 +8,7 @@ import { track } from '../utils/analytics';
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     try {
-      const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' });
+      const registration = await navigator.serviceWorker.register(withBase('/sw.js'), { scope: withBase('/'), updateViaCache: 'none' });
       const toast = document.getElementById('update-toast');
       const reload = document.getElementById('update-reload');
 

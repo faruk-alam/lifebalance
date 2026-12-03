@@ -37,9 +37,13 @@ async function walk(dir) {
  * @returns {import('astro').AstroIntegration}
  */
 export function pwaManifestIntegration() {
+  let base = '/';
   return {
     name: 'dailybalance-pwa',
     hooks: {
+      'astro:config:done': ({ config }) => {
+        base = config.base.replace(/\/$/, '') + '/';
+      },
       'astro:build:done': async ({ dir, logger }) => {
         const distDir = fileURLToPath(dir);
         const swPath = join(distDir, 'sw.js');
@@ -49,6 +53,19 @@ export function pwaManifestIntegration() {
           logger.warn('sw.js not found in build output; skipping service worker finalisation.');
           return;
         }
+
+        const manifestPath = join(distDir, 'manifest.webmanifest');
+        const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+        const prefix = (url) => base + url.replace(/^\//, '');
+        manifest.id = prefix(manifest.id);
+        manifest.start_url = prefix(manifest.start_url);
+        manifest.scope = prefix(manifest.scope);
+        for (const icon of manifest.icons) icon.src = prefix(icon.src);
+        for (const shortcut of manifest.shortcuts) {
+          shortcut.url = prefix(shortcut.url);
+          for (const icon of shortcut.icons) icon.src = prefix(icon.src);
+        }
+        await writeFile(manifestPath, JSON.stringify(manifest, null, 2));
 
         const files = await walk(distDir);
         const bundles = files
@@ -61,7 +78,7 @@ export function pwaManifestIntegration() {
           hash.update(await readFile(file));
         }
         const version = hash.digest('hex').slice(0, 12);
-        const precache = [...PRECACHE_PAGES, ...STATIC_ASSETS, ...bundles];
+        const precache = [...PRECACHE_PAGES, ...STATIC_ASSETS, ...bundles].map(prefix);
 
         const source = await readFile(swPath, 'utf8');
         const output = source

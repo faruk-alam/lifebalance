@@ -27,12 +27,12 @@ Individual needs differ. If you have a health condition or concerns about your s
 
 ## Step 1: Anchor your sleep to your wake-up time
 
-Most people's wake-up time is fixed by work. Use the [bedtime calculator](/bedtime-calculator/) to work backwards: with a 06:30 alarm, 7 h 30 min of sleep and
+Most people's wake-up time is fixed by work. Use the [bedtime calculator](../../bedtime-calculator/) to work backwards: with a 06:30 alarm, 7 h 30 min of sleep and
 15 minutes to fall asleep, you need to be in bed by 22:45. That bedtime is now a fixed appointment, just like the start of work.
 
 ## Step 2: Measure your working time honestly
 
-Use the [working hours calculator](/working-hours-calculator/) including commuting. A 9-hour working day with a 1-hour commute takes 10 hours. Add 8 hours in
+Use the [working hours calculator](../../working-hours-calculator/) including commuting. A 9-hour working day with a 1-hour commute takes 10 hours. Add 8 hours in
 bed and 14 hours of the day are already committed before meals, chores or exercise.
 
 ## Step 3: Fit exercise into what is left
@@ -43,7 +43,7 @@ The weekly guideline can be spread out. Some combinations that reach 150 moderat
 - 25 minutes of running on 3 days;
 - a 20-minute walk at lunch on weekdays (100 minutes) plus a 50-minute bike ride at the weekend.
 
-Active commuting — walking or cycling part of the journey — counts and saves time. Plan the week in the [weekly exercise planner](/weekly-exercise-calculator/).
+Active commuting — walking or cycling part of the journey — counts and saves time. Plan the week in the [weekly exercise planner](../../weekly-exercise-calculator/).
 
 ## Step 4: Protect the edges of the day
 
@@ -53,7 +53,7 @@ morning exercise is less likely to be displaced by work that overruns.
 ## Step 5: Review your weekends
 
 Large differences between weekday and weekend sleep times mean your body clock shifts every week. The
-[weekday vs weekend comparison](/sleep-calculator/#compare) shows how far your sleep timing moves.
+[weekday vs weekend comparison](../../sleep-calculator/#compare) shows how far your sleep timing moves.
 
 ## Evidence vs planning advice
 

@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../utils/paths';
 import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 import FrequencyCalculator from '../components/calculators/FrequencyCalculator.astro';
 import { DEFAULT_CHORES } from '../data/defaults';
@@ -66,8 +67,8 @@ const faqs = [
   <Fragment slot="details">
     <h2>Making chores fit your day</h2>
     <p>
-      Once you know your weekly total, add it to the <a href="/24-hour-calculator/">24-hour calculator</a> as a daily average, or block specific chores in
-      the <a href="/daily-schedule-planner/">daily schedule planner</a>. Batching similar tasks (for example cooking twice for the next day) is a common way
+      Once you know your weekly total, add it to the <a href={withBase('/24-hour-calculator/')}>24-hour calculator</a> as a daily average, or block specific chores in
+      the <a href={withBase('/daily-schedule-planner/')}>daily schedule planner</a>. Batching similar tasks (for example cooking twice for the next day) is a common way
       to reduce time spent on setup and cleaning up.
     </p>
   </Fragment>

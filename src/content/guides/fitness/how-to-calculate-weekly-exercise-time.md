@@ -50,8 +50,8 @@ least two days a week.
 
 ## Step 5: Plan, do, review
 
-Use the [weekly exercise planner](/weekly-exercise-calculator/) to enter a plan day by day and see the totals, then block the sessions in the
-[daily schedule planner](/daily-schedule-planner/). At the end of the week, compare plan and reality and adjust.
+Use the [weekly exercise planner](../../weekly-exercise-calculator/) to enter a plan day by day and see the totals, then block the sessions in the
+[daily schedule planner](../../daily-schedule-planner/). At the end of the week, compare plan and reality and adjust.
 
 If you have a health condition, are pregnant, or are starting after a long period of inactivity, check with a health professional what is appropriate
 for you.

@@ -6,6 +6,7 @@ import RelatedTools from '../../components/RelatedTools.astro';
 import { GUIDE_CATEGORIES } from '../../data/guides';
 import { SITE } from '../../data/site';
 import { articleSchema } from '../../utils/seo';
+import { withBase } from '../../utils/paths';
 
 export async function getStaticPaths() {
   const guides = await getCollection('guides', ({ data }) => !data.draft);
@@ -26,7 +27,7 @@ const schema = [
     published: data.published,
     updated: data.updated,
     author: data.author,
-    image: new URL(SITE.defaultOgImage, site).href,
+    image: new URL(withBase(SITE.defaultOgImage), site).href,
     site,
   }),
 ];

@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../utils/paths';
 import ProseLayout from '../layouts/ProseLayout.astro';
 import { SITE } from '../data/site';
 ---
@@ -26,13 +27,13 @@ import { SITE } from '../data/site';
   <h2>How content is created</h2>
   <p>
     Guides are written to answer practical questions and are reviewed for accuracy before publication. Each guide shows its publication date and, where
-    applicable, when it was last updated or reviewed. If you spot an error, please <a href="/contact/">tell us</a> and we will correct it.
+    applicable, when it was last updated or reviewed. If you spot an error, please <a href={withBase('/contact/')}>tell us</a> and we will correct it.
   </p>
 
   <h2>How DailyBalance is funded</h2>
   <p>
     The tools are free. The site may be supported by advertising and by affiliate links on clearly labelled product guides. See our
-    <a href="/affiliate-disclosure/">affiliate disclosure</a> and <a href="/privacy-policy/">privacy policy</a> for details.
+    <a href={withBase('/affiliate-disclosure/')}>affiliate disclosure</a> and <a href={withBase('/privacy-policy/')}>privacy policy</a> for details.
   </p>
 
   <h2>What DailyBalance is not</h2>

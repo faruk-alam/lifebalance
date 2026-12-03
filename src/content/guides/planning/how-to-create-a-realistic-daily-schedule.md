@@ -11,7 +11,7 @@ relatedTools:
 ---
 
 A schedule that looks perfect on paper often falls apart by mid-morning. Usually that is not a willpower problem — the plan simply did not match how long
-things take. These steps help you build a timetable in the [daily schedule planner](/daily-schedule-planner/) that survives contact with a real day.
+things take. These steps help you build a timetable in the [daily schedule planner](../../daily-schedule-planner/) that survives contact with a real day.
 
 ## 1. Start with fixed commitments
 

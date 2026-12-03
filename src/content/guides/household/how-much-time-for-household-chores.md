@@ -15,7 +15,7 @@ your own standards. The useful question is not "how much should it take?" but "h
 
 ## Measure before you plan
 
-For one week, time the main chores with a phone timer. Then enter them in the [household chores calculator](/household-chores-calculator/) with the number
+For one week, time the main chores with a phone timer. Then enter them in the [household chores calculator](../../household-chores-calculator/) with the number
 of times per week. Most people discover that:
 
 - daily tasks (cooking, washing up, tidying) take much more time than weekly ones;
@@ -25,7 +25,7 @@ of times per week. Most people discover that:
 ## Decide on a weekly budget
 
 Once you know the current total, decide what is reasonable for your household. Divide it by seven and add it to your
-[24-hour calculator](/24-hour-calculator/) as a daily average. If the day no longer fits, something has to change.
+[24-hour calculator](../../24-hour-calculator/) as a daily average. If the day no longer fits, something has to change.
 
 ## Ways to reduce chore time
 
@@ -38,7 +38,7 @@ Once you know the current total, decide what is reasonable for your household. D
 
 ## Put chores on the timetable
 
-Chores without a time slot tend to spread across the evening. In the [daily schedule planner](/daily-schedule-planner/), give them a fixed block — for
+Chores without a time slot tend to spread across the evening. In the [daily schedule planner](../../daily-schedule-planner/), give them a fixed block — for
 example "Tidy up 20:15–20:40" — and keep the rest of the evening free.
 
 ## Example

@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../utils/paths';
 import ProseLayout from '../layouts/ProseLayout.astro';
 import { ADS, ANALYTICS, SITE } from '../data/site';
 
@@ -85,7 +86,7 @@ const analyticsOn = ANALYTICS.ga4MeasurementId !== '';
   <h2>Affiliate links</h2>
   <p>
     Some product guides may contain affiliate links. When you click one, you leave DailyBalance and the merchant or affiliate network may set its own
-    cookies to attribute a purchase. Their privacy policies apply. See our <a href="/affiliate-disclosure/">affiliate disclosure</a>.
+    cookies to attribute a purchase. Their privacy policies apply. See our <a href={withBase('/affiliate-disclosure/')}>affiliate disclosure</a>.
   </p>
 
   <h2>Your rights</h2>
@@ -96,5 +97,5 @@ const analyticsOn = ANALYTICS.ga4MeasurementId !== '';
   </p>
 
   <h2>Changes</h2>
-  <p>We will update this page if our practices change. The date at the top shows the latest revision. See also our <a href="/cookie-policy/">cookie policy</a>.</p>
+  <p>We will update this page if our practices change. The date at the top shows the latest revision. See also our <a href={withBase('/cookie-policy/')}>cookie policy</a>.</p>
 </ProseLayout>
