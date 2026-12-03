@@ -1,0 +1,41 @@
+---
+import ProseLayout from '../layouts/ProseLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<ProseLayout
+  title="Affiliate Disclosure"
+  description="How DailyBalance uses affiliate links, how they are labelled, and why commissions never influence our calculators or recommendations."
+  h1="Affiliate disclosure"
+  path="/affiliate-disclosure/"
+  label="Affiliate disclosure"
+  updated={SITE.legalUpdated}
+>
+  <p>
+    Some pages on DailyBalance — currently limited to our product guides — may contain <strong>affiliate links</strong>. If you click one and make a
+    purchase, we may receive a commission from the merchant or affiliate network. The price you pay is the same.
+  </p>
+
+  <h2>How we label affiliate links</h2>
+  <ul>
+    <li>Pages with affiliate links show a disclosure notice near the top, before any links.</li>
+    <li>Affiliate buttons are labelled as affiliate links and use the <code>rel="sponsored"</code> attribute.</li>
+    <li>Affiliate links never appear inside calculator controls or results.</li>
+  </ul>
+
+  <h2>Our standards</h2>
+  <ul>
+    <li>We only feature products we have evaluated against the criteria published on the page.</li>
+    <li>We describe limitations as well as advantages.</li>
+    <li>We do not publish invented reviews, star ratings, testimonials, prices or stock information.</li>
+    <li>Commissions do not affect calculator results or the content of our guides.</li>
+  </ul>
+
+  <h2>Programmes</h2>
+  <p>
+    DailyBalance may participate in affiliate programmes such as Amazon Associates, Awin, Impact or CJ Affiliate, subject to their approval. When we are an
+    approved Amazon Associate, the following applies: <em>As an Amazon Associate we earn from qualifying purchases.</em>
+  </p>
+
+  <p>Questions? Contact us at <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
+</ProseLayout>

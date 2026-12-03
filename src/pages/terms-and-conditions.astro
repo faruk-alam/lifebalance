@@ -1,0 +1,62 @@
+---
+import ProseLayout from '../layouts/ProseLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<ProseLayout
+  title="Terms and Conditions"
+  description="Terms for using DailyBalance: free planning tools provided as-is for general information, with no medical, legal or financial advice."
+  h1="Terms and conditions"
+  path="/terms-and-conditions/"
+  label="Terms and conditions"
+  updated={SITE.legalUpdated}
+>
+  <p>By using DailyBalance you agree to these terms. If you do not agree, please do not use the site.</p>
+
+  <h2>1. The service</h2>
+  <p>
+    DailyBalance provides free time-planning calculators and articles for general information. We may change, add or remove features at any time.
+  </p>
+
+  <h2>2. No professional advice</h2>
+  <p>
+    Results are planning estimates based on the values you enter. They are not medical, legal, employment, payroll or financial advice. Do not rely on
+    them for decisions where accuracy has legal or health consequences; consult a qualified professional or official source instead.
+  </p>
+
+  <h2>3. Accuracy</h2>
+  <p>
+    We test our calculations carefully, but we cannot guarantee that the site is error-free or always available. Please <a href="/contact/">report any
+    errors</a> you find.
+  </p>
+
+  <h2>4. Your data</h2>
+  <p>
+    You are responsible for the data you save in your browser and for any files you export. Clearing browser data will delete saved schedules. See our
+    <a href="/privacy-policy/">privacy policy</a>.
+  </p>
+
+  <h2>5. Acceptable use</h2>
+  <p>Do not attempt to disrupt the site, access it in ways that place unreasonable load on it, or copy its content for republication without permission.</p>
+
+  <h2>6. Intellectual property</h2>
+  <p>The DailyBalance name, design, text and code are protected. You may share links to any page and print results for personal use.</p>
+
+  <h2>7. External links and affiliates</h2>
+  <p>
+    We are not responsible for the content or practices of external sites, including merchants reached through affiliate links. See our
+    <a href="/affiliate-disclosure/">affiliate disclosure</a>.
+  </p>
+
+  <h2>8. Liability</h2>
+  <p>
+    To the extent permitted by law, DailyBalance is provided “as is” without warranties, and we are not liable for losses arising from its use. Nothing
+    in these terms limits liability that cannot be limited by law, including your statutory rights as a consumer.
+  </p>
+
+  <h2>9. Governing law</h2>
+  <p>These terms are governed by the laws of Italy, without prejudice to mandatory consumer protection rules of your country of residence.</p>
+
+  <h2>10. Contact</h2>
+  <p>Questions about these terms: <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
+</ProseLayout>

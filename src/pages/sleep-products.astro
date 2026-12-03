@@ -1,0 +1,75 @@
+---
+import ProductGuideLayout, { type CriteriaSection } from '../layouts/ProductGuideLayout.astro';
+
+const sections: CriteriaSection[] = [
+  {
+    title: 'Sleep masks',
+    intro: 'A mask can help if light from street lamps, early sunrise or a partner’s reading light reaches your bed.',
+    criteria: [
+      { label: 'Shape', detail: 'Contoured masks keep fabric off the eyes and lashes; flat masks are lighter and easier to pack.' },
+      { label: 'Light blocking', detail: 'Check the seal around the nose bridge, where most light gets in.' },
+      { label: 'Strap and pressure', detail: 'An adjustable strap that sits above the ears is usually more comfortable for side sleepers.' },
+      { label: 'Washability', detail: 'A removable or machine-washable cover makes regular cleaning easier.' },
+    ],
+    limitations: 'If light is the main problem, blackout curtains or blinds may help the whole room, including others.',
+  },
+  {
+    title: 'Pillows',
+    intro: 'The right pillow depends mainly on your sleeping position and personal comfort, not on a universal “best” model.',
+    criteria: [
+      { label: 'Height (loft)', detail: 'Side sleepers generally need more height to fill the gap between shoulder and head; front sleepers need less.' },
+      { label: 'Firmness and fill', detail: 'Foam holds its shape; fibre and feather fills can be reshaped. Some fills can be removed to adjust height.' },
+      { label: 'Covers and care', detail: 'Look for washable covers and check whether the pillow itself can be washed.' },
+      { label: 'Trial period', detail: 'Comfort is personal, so a return or trial policy is valuable.' },
+    ],
+  },
+  {
+    title: 'Mattresses',
+    intro: 'A mattress is a large purchase that you will use for years, so the buying terms matter as much as the materials.',
+    criteria: [
+      { label: 'Firmness for your position and weight', detail: 'Firmness ratings are not standardised between brands; compare descriptions with care.' },
+      { label: 'Trial and returns', detail: 'Check the length of the home trial, return costs and whether the mattress must be in its original packaging.' },
+      { label: 'Warranty', detail: 'Read what the warranty actually covers — sagging depth limits and exclusions vary widely.' },
+      { label: 'Size and delivery', detail: 'Measure your bed frame and the route into the bedroom before ordering.' },
+    ],
+    limitations: 'Be wary of claims that a mattress treats pain or medical conditions; ask a health professional if you have specific concerns.',
+  },
+  {
+    title: 'White-noise machines',
+    intro: 'Steady background sound can mask irregular noises such as traffic or neighbours.',
+    criteria: [
+      { label: 'Sound options', detail: 'Fan-based machines produce real airflow noise; electronic ones offer several sound types. Avoid short audio loops that repeat noticeably.' },
+      { label: 'Volume range', detail: 'A low minimum volume is as important as a high maximum. Keep volume moderate and the device away from your head.' },
+      { label: 'Timer and power', detail: 'Decide whether you want continuous sound or an automatic switch-off, and whether battery power matters.' },
+    ],
+    limitations: 'A free white-noise app on an old phone can be a useful way to test whether sound masking suits you before buying a device.',
+  },
+  {
+    title: 'Sunrise alarm clocks',
+    intro: 'These lamps gradually brighten before your alarm time, which some people find a gentler way to wake.',
+    criteria: [
+      { label: 'Maximum brightness and sunrise length', detail: 'Check how bright the lamp gets and whether the sunrise duration can be adjusted.' },
+      { label: 'Backup sound alarm', detail: 'A conventional sound alarm is important if you must wake at a specific time.' },
+      { label: 'Ease of setting', detail: 'Buttons you can use in the dark are often easier than app-only controls.' },
+    ],
+    limitations: 'Effects vary between people. A lamp does not replace enough sleep or a consistent schedule.',
+  },
+];
+---
+
+<ProductGuideLayout
+  category="sleep"
+  title="Sleep Products Guide – What to Look For"
+  description="Independent buying criteria for sleep masks, pillows, mattresses, white-noise machines and sunrise alarms — no invented ratings, with clear limitations."
+  h1="Sleep products: what to look for"
+  lead="Practical, hype-free criteria for choosing sleep accessories. Better equipment can make your bedroom more comfortable, but it cannot replace enough time for sleep."
+  path="/sleep-products/"
+  label="Sleep products"
+  sections={sections}
+  related={['/sleep-calculator/', '/bedtime-calculator/', '/sleep-duration-calculator/']}
+>
+  <p>
+    Before buying anything, check the basics: is your schedule giving you enough time in bed? The <a href="/bedtime-calculator/">bedtime calculator</a> helps
+    you plan that. Products are most useful for specific problems — light, noise, comfort — so start with the problem you actually have.
+  </p>
+</ProductGuideLayout>

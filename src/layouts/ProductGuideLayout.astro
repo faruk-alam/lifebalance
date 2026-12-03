@@ -1,0 +1,116 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import AdSlot from '../components/AdSlot.astro';
+import AffiliateProductCard from '../components/AffiliateProductCard.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import { productsFor, type ProductCategory } from '../data/affiliates';
+
+export interface CriteriaSection {
+  title: string;
+  intro: string;
+  criteria: { label: string; detail: string }[];
+  limitations?: string;
+}
+
+interface Props {
+  category: ProductCategory;
+  title: string;
+  description: string;
+  h1: string;
+  lead: string;
+  path: string;
+  label: string;
+  sections: CriteriaSection[];
+  related: string[];
+}
+
+const { category, title, description, h1, lead, path, label, sections, related } = Astro.props;
+const anyProducts = productsFor(category).length > 0;
+---
+
+<BaseLayout title={title} description={description} breadcrumbs={[{ label, href: path }]}>
+  <div class="container-page py-8">
+    <header class="max-w-3xl">
+      <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">{h1}</h1>
+      <p class="mt-3 text-lg text-slate-700 dark:text-slate-300">{lead}</p>
+    </header>
+
+    <p class="alert-info mt-6 max-w-3xl">
+      {
+        anyProducts ? (
+          <>
+            Some links on this page are affiliate links: if you buy through them, DailyBalance may earn a commission at no extra cost to you. This never
+            changes what we recommend. <a href="/affiliate-disclosure/">Read our affiliate disclosure</a>.
+          </>
+        ) : (
+          <>
+            This guide explains what to look for. We have not published specific product recommendations yet, and there are no affiliate links on this
+            page. <a href="/affiliate-disclosure/">How we handle affiliate links</a>.
+          </>
+        )
+      }
+    </p>
+
+    <nav aria-label="On this page" class="mt-6 max-w-3xl">
+      <h2 class="text-sm font-semibold">On this page</h2>
+      <ul class="mt-2 flex flex-wrap gap-2 text-sm">
+        {sections.map((s, i) => <li><a href={`#section-${i}`} class="rounded-lg bg-slate-100 px-3 py-1.5 no-underline dark:bg-slate-800">{s.title}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="prose-content mt-4">
+      <slot />
+    </div>
+
+    {
+      sections.map((section, i) => {
+        const products = productsFor(category, section.title);
+        return (
+          <>
+            <section id={`section-${i}`} aria-labelledby={`section-${i}-h`} class="mt-10 max-w-3xl">
+              <h2 id={`section-${i}-h`} class="text-2xl font-bold">
+                {section.title}
+              </h2>
+              <p class="mt-2 text-slate-700 dark:text-slate-300">{section.intro}</p>
+              <h3 class="mt-4 font-semibold">What to look for</h3>
+              <dl class="mt-2 space-y-3">
+                {section.criteria.map((c) => (
+                  <div>
+                    <dt class="font-medium">{c.label}</dt>
+                    <dd class="text-slate-700 dark:text-slate-300">{c.detail}</dd>
+                  </div>
+                ))}
+              </dl>
+              {section.limitations && (
+                <p class="mt-4 text-sm text-slate-600 dark:text-slate-400">
+                  <strong>Keep in mind:</strong> {section.limitations}
+                </p>
+              )}
+              {products.length > 0 && (
+                <div class="mt-6 space-y-4">
+                  <h3 class="font-semibold">Products we have checked</h3>
+                  {products.map((p) => (
+                    <AffiliateProductCard product={p} />
+                  ))}
+                </div>
+              )}
+            </section>
+            {i === 1 && <AdSlot position="between-sections" />}
+          </>
+        );
+      })
+    }
+
+    <RelatedTools hrefs={related} />
+  </div>
+  <AdSlot position="end-of-content" />
+</BaseLayout>
+
+<script>
+  import { track } from '../utils/analytics';
+
+  document.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-affiliate]');
+    if (link) track('affiliate_click', { merchant: link.dataset.affiliate });
+  });
+</script>

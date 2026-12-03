@@ -1,0 +1,858 @@
+---
+import ScheduleRow from './ScheduleRow.astro';
+import ClockToggle from '../ClockToggle.astro';
+import { DEFAULT_SCHEDULE } from '../../data/defaults';
+import { SCHEDULE_TEMPLATES } from '../../data/templates';
+import { analyzeSchedule } from '../../utils/schedule';
+import { durationBetween, formatDuration, parseTimeOfDay } from '../../utils/time';
+
+const hours = [0, 3, 6, 9, 12, 15, 18, 21, 24];
+const initial = analyzeSchedule(
+  DEFAULT_SCHEDULE.map((e, i) => ({
+    id: String(i),
+    name: e.name,
+    category: e.category,
+    start: parseTimeOfDay(e.start)!,
+    end: parseTimeOfDay(e.end)!,
+  })),
+);
+---
+
+<div data-schedule class="grid gap-6 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
+  <div class="card">
+    <div class="grid gap-3 sm:grid-cols-2" data-no-print>
+      <div>
+        <label class="field-label" for="schedule-select">Saved schedules</label>
+        <select id="schedule-select" class="input" data-schedule-select>
+          <option value="">Unsaved schedule</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="schedule-name">Schedule name</label>
+        <input id="schedule-name" class="input" data-schedule-name type="text" maxlength="60" value="My weekday" />
+      </div>
+    </div>
+    <div class="mt-3 flex flex-wrap gap-2" data-no-print>
+      <button type="button" class="btn-primary" data-action="save" aria-describedby="schedule-save-state">Save on this device</button>
+      <button type="button" class="btn-secondary" data-action="duplicate">Save as copy</button>
+      <button type="button" class="btn-secondary" data-action="new">New blank schedule</button>
+      <button type="button" class="btn-danger" data-action="delete" disabled>Delete saved schedule</button>
+    </div>
+    <div class="mt-2 flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600 dark:text-slate-400" data-no-print>
+      <p id="schedule-save-state" data-out="save-state"></p>
+      <button
+        type="button"
+        data-action="revert"
+        class="min-h-8 cursor-pointer font-semibold text-brand-700 underline underline-offset-2 dark:text-brand-200"
+        hidden
+      >
+        Discard changes
+      </button>
+    </div>
+
+    <div class="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <h2 class="text-xl font-bold">Activities</h2>
+      <div data-no-print>
+        <label class="sr-only" for="schedule-template">Start from a template</label>
+        <select id="schedule-template" class="input-sm" data-template>
+          <option value="">Start from a template…</option>
+          {SCHEDULE_TEMPLATES.map((t) => <option value={t.id}>{t.label}</option>)}
+        </select>
+      </div>
+    </div>
+    <ul data-list aria-label="Scheduled activities" class="mt-2">
+      {
+        DEFAULT_SCHEDULE.map((e, i) => {
+          const minutes = durationBetween(parseTimeOfDay(e.start)!, parseTimeOfDay(e.end)!);
+          return <ScheduleRow uid={`sch-${i}`} name={e.name} category={e.category} start={e.start} end={e.end} duration={formatDuration(minutes)} />;
+        })
+      }
+    </ul>
+    <template data-row-template><ScheduleRow uid="tpl" /></template>
+    <p
+      data-empty
+      class="mt-3 rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-400"
+      hidden
+    >
+      No activities yet. Add your first activity below, or start from a template.
+    </p>
+
+    <a
+      href="#schedule-overview"
+      data-no-print
+      class="sticky bottom-2 z-10 mt-3 flex items-center justify-between gap-3 rounded-xl border border-slate-300 bg-white/95 px-3 py-2 text-sm text-slate-800 no-underline shadow-md backdrop-blur lg:hidden dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-100"
+    >
+      <span data-out="mini" class="text-xs tabular-nums sm:text-sm"
+        >{formatDuration(initial.coveredMinutes)} scheduled · {formatDuration(initial.unscheduledMinutes)} free</span
+      >
+      <span class="shrink-0 font-semibold text-brand-700 dark:text-brand-200">Overview ↓</span>
+    </a>
+
+    <div class="mt-4 flex flex-wrap gap-2" data-no-print>
+      <button type="button" class="btn-primary" data-action="add">+ Add activity</button>
+      <button type="button" class="btn-secondary" data-action="sort">Sort by start time</button>
+      <button type="button" class="btn-secondary" data-action="undo" disabled>Undo</button>
+    </div>
+
+    <h3 class="mt-6 text-sm font-semibold" data-no-print>Share and export</h3>
+    <div class="mt-2 flex flex-wrap gap-2" data-no-print>
+      <button type="button" class="btn-secondary" data-action="share">Copy share link</button>
+      <button type="button" class="btn-secondary" data-action="export">Export CSV</button>
+      <button type="button" class="btn-secondary" data-action="print">Print</button>
+    </div>
+    <details class="mt-3 rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-700" data-no-print>
+      <summary class="cursor-pointer font-semibold">Add this schedule to your calendar</summary>
+      <div class="mt-3 flex flex-wrap items-end gap-3">
+        <div>
+          <label class="field-label" for="schedule-repeat">Repeat</label>
+          <select id="schedule-repeat" class="input-sm" data-calendar-repeat>
+            <option value="none">Once, today</option>
+            <option value="daily">Every day</option>
+            <option value="weekdays">Monday to Friday</option>
+            <option value="weekends">Saturday and Sunday</option>
+          </select>
+        </div>
+        <button type="button" class="btn-secondary" data-action="calendar">Download calendar file (.ics)</button>
+      </div>
+      <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">
+        Open the downloaded file to import your activities into Google Calendar, Apple Calendar or Outlook, where you can add reminders. Repeating
+        activities start on the next matching day and can be removed there as a series.
+      </p>
+    </details>
+  </div>
+
+  <aside
+    id="schedule-overview"
+    class="card lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6.5rem)] lg:self-start lg:overflow-y-auto print:max-h-none print:overflow-visible"
+    aria-labelledby="schedule-summary-heading"
+  >
+    <div class="flex items-center justify-between gap-2">
+      <h2 id="schedule-summary-heading" class="text-xl font-bold">Day overview</h2>
+      <ClockToggle />
+    </div>
+
+    <div class="mt-4">
+      <div data-timeline class="relative overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-800" style="height: 3.5rem" role="img" aria-label="24-hour timeline of your schedule. Details are listed below.">
+      </div>
+      <div class="relative mt-1 h-4 text-[10px] text-slate-500 tabular-nums dark:text-slate-400" aria-hidden="true">
+        {hours.map((h) => <span data-hour={h} class="absolute -translate-x-1/2 first:translate-x-0 last:-translate-x-full" style={`left:${(h / 24) * 100}%`}>{String(h).padStart(2, '0')}</span>)}
+      </div>
+    </div>
+    <p data-out="now" class="mt-3 min-h-10 text-sm text-slate-700 dark:text-slate-300"></p>
+
+    <dl class="mt-3 grid grid-cols-2 gap-3">
+      <div class="stat"><dt class="stat-label">Scheduled</dt><dd class="stat-value" data-out="covered">{formatDuration(initial.coveredMinutes)}</dd></div>
+      <div class="stat"><dt class="stat-label">Unscheduled</dt><dd class="stat-value" data-out="unscheduled">{formatDuration(initial.unscheduledMinutes)}</dd></div>
+    </dl>
+
+    <div data-out="issues" class="mt-4 space-y-2" aria-live="polite"></div>
+
+    <h3 class="mt-5 text-sm font-semibold">Free periods</h3>
+    <ul data-out="gaps" class="mt-2 space-y-1.5 text-sm"></ul>
+
+    <h3 class="mt-5 text-sm font-semibold">Key totals</h3>
+    <dl class="mt-2 grid grid-cols-2 gap-2 text-sm" data-out="key-totals"></dl>
+
+    <h3 class="mt-5 text-sm font-semibold">All categories</h3>
+    <ul data-out="categories" class="mt-2 space-y-1 text-sm"></ul>
+    <p class="mt-4 text-xs text-slate-600 dark:text-slate-400">
+      Overlapping time is counted once in “Scheduled”. Category totals count overlapping time in each category involved.
+    </p>
+  </aside>
+</div>
+
+<script>
+  import { CATEGORIES, isCategoryId, type CategoryId } from '../../data/categories';
+  import { SCHEDULE_TEMPLATES } from '../../data/templates';
+  import { analyzeSchedule, entryDuration, sortByStart, statusAt, toIntervals, type ScheduleEntry } from '../../utils/schedule';
+  import { crossesMidnight, formatDuration, formatTimeOfDay, MINUTES_PER_DAY, MINUTES_PER_HOUR, parseTimeOfDay } from '../../utils/time';
+  import { sanitizeText, validateActivityName, validateTimeOfDay } from '../../utils/validation';
+  import { browserStore, createId } from '../../utils/storage';
+  import { downloadFile, toCsv } from '../../utils/export';
+  import { isCalendarRepeat, toIcs } from '../../utils/calendar';
+  import { decodeSharedSchedule, encodeSharedSchedule, readShareToken, SHARE_PARAM } from '../../utils/share';
+  import { track } from '../../utils/analytics';
+  import { $, debounce, dismissToast, h, onFirstInteraction, scheduler, toast } from '../../scripts/dom';
+  import { clockFormat, formatClock, onClockChange } from '../../scripts/clock';
+
+  interface Row {
+    id: string;
+    name: string;
+    category: CategoryId;
+    start: string;
+    end: string;
+  }
+  interface SavedSchedule {
+    id: string;
+    name: string;
+    entries: Row[];
+    updatedAt: string;
+  }
+  /** Work in progress, kept so that nothing is lost on reload or when moving between calculators. */
+  interface Draft {
+    name: string;
+    currentId: string | null;
+    entries: Row[];
+  }
+  interface Snapshot {
+    rows: Row[];
+    name: string;
+    currentId: string | null;
+  }
+
+  const STORAGE_KEY = 'schedules';
+  const LAST_KEY = 'schedules-last';
+  const DRAFT_KEY = 'schedule-draft';
+  const store = browserStore();
+
+  const isRow = (r: unknown): r is Row => {
+    const o = r as Row;
+    return (
+      !!o && typeof o.id === 'string' && typeof o.name === 'string' && isCategoryId(o.category) && typeof o.start === 'string' && typeof o.end === 'string'
+    );
+  };
+  const isSavedList = (v: unknown): v is SavedSchedule[] =>
+    Array.isArray(v) &&
+    v.every((s) => s && typeof s.id === 'string' && typeof s.name === 'string' && Array.isArray(s.entries) && s.entries.every(isRow));
+  const isDraft = (v: unknown): v is Draft | null => {
+    if (v === null) return true;
+    const d = v as Draft;
+    return (
+      typeof d === 'object' &&
+      typeof d.name === 'string' &&
+      (d.currentId === null || typeof d.currentId === 'string') &&
+      Array.isArray(d.entries) &&
+      d.entries.every(isRow)
+    );
+  };
+  const sameRows = (a: Row[], b: Row[]) =>
+    a.length === b.length &&
+    a.every((r, i) => {
+      const o = b[i]!;
+      return r.id === o.id && r.name === o.name && r.category === o.category && r.start === o.start && r.end === o.end;
+    });
+
+  const fromTemplate = (id: string): Row[] =>
+    (SCHEDULE_TEMPLATES.find((t) => t.id === id)?.entries ?? []).map((e) => ({ id: createId(), ...e }));
+
+  const root = $(document, '[data-schedule]');
+  const list = $<HTMLUListElement>(root, '[data-list]');
+  const template = $<HTMLTemplateElement>(root, '[data-row-template]');
+  const select = $<HTMLSelectElement>(root, '[data-schedule-select]');
+  const nameInput = $<HTMLInputElement>(root, '[data-schedule-name]');
+  const templateSelect = $<HTMLSelectElement>(root, '[data-template]');
+  const repeatSelect = $<HTMLSelectElement>(root, '[data-calendar-repeat]');
+  const deleteBtn = $<HTMLButtonElement>(root, '[data-action="delete"]');
+  const undoBtn = $<HTMLButtonElement>(root, '[data-action="undo"]');
+  const timeline = $(root, '[data-timeline]');
+  const nowMarker = h('div', { class: 'pointer-events-none absolute inset-y-0 z-10 w-0.5 -translate-x-1/2 bg-red-600 dark:bg-red-400' });
+
+  let saved: SavedSchedule[] = store.get<SavedSchedule[]>(STORAGE_KEY, [], isSavedList);
+  let currentId: string | null = null;
+  let rows: Row[] = fromTemplate('office');
+  /** True once this visitor's work in progress is being kept in local storage. */
+  let hasDraft = false;
+  let sharedUnsaved = false;
+  let undoState: (Snapshot & { label: string }) | null = null;
+  let validEntries: ScheduleEntry[] = [];
+
+  const draft = store.get<Draft | null>(DRAFT_KEY, null, isDraft);
+  const lastId = store.get<string | null>(LAST_KEY, null);
+  const last = saved.find((s) => s.id === lastId);
+  if (draft) {
+    rows = draft.entries;
+    nameInput.value = draft.name;
+    currentId = saved.some((s) => s.id === draft.currentId) ? draft.currentId : null;
+    hasDraft = true;
+  } else if (last) {
+    currentId = last.id;
+    rows = structuredClone(last.entries);
+    nameInput.value = last.name;
+  }
+
+  const saveDraft = debounce(() => {
+    store.set(DRAFT_KEY, { name: nameInput.value, currentId, entries: rows } satisfies Draft);
+  }, 300);
+
+  /** Call after every user-made change: keeps the draft and the overview up to date. */
+  function changed(): void {
+    hasDraft = true;
+    sharedUnsaved = false;
+    saveDraft();
+    update();
+  }
+
+  function checkpoint(label: string): void {
+    undoState = { rows: structuredClone(rows), name: nameInput.value, currentId, label };
+    undoBtn.disabled = false;
+    undoBtn.setAttribute('aria-label', `Undo ${label}`);
+  }
+
+  /** Typing after a structural change makes the checkpoint stale, so undo is withdrawn rather than discarding the typing. */
+  function clearUndo(): void {
+    if (!undoState) return;
+    undoState = null;
+    undoBtn.disabled = true;
+    undoBtn.removeAttribute('aria-label');
+    dismissToast();
+  }
+
+  function undo(): void {
+    if (!undoState) return;
+    const state = undoState;
+    clearUndo();
+    rows = state.rows;
+    nameInput.value = state.name;
+    currentId = saved.some((s) => s.id === state.currentId) ? state.currentId : null;
+    renderSelect();
+    renderList();
+    changed();
+    toast('Change undone.');
+  }
+  const undoAction = { label: 'Undo', run: undo };
+
+  function inspect(row: Row) {
+    const errors = [
+      ...validateActivityName(row.name).errors,
+      ...validateTimeOfDay(row.start, 'Start time').errors,
+      ...validateTimeOfDay(row.end, 'End time').errors,
+    ];
+    const start = parseTimeOfDay(row.start);
+    const end = parseTimeOfDay(row.end);
+    if (errors.length === 0 && start === end) errors.push('Start and end are the same, so this activity has no duration.');
+    const entry: ScheduleEntry | null =
+      start !== null && end !== null && validateActivityName(row.name).valid
+        ? { id: row.id, name: sanitizeText(row.name), category: row.category, start, end }
+        : null;
+    return { errors, start, end, entry };
+  }
+
+  const findRowElement = (id: string) => list.querySelector<HTMLLIElement>(`[data-id="${CSS.escape(id)}"]`);
+
+  function renderSelect(): void {
+    select.replaceChildren(
+      h('option', { value: '', text: 'Unsaved schedule' }),
+      ...saved.map((s) => h('option', { value: s.id, text: s.name, selected: s.id === currentId })),
+    );
+    select.value = currentId ?? '';
+    deleteBtn.disabled = currentId === null;
+  }
+
+  function buildRow(row: Row): HTMLLIElement {
+    const li = template.content.firstElementChild!.cloneNode(true) as HTMLLIElement;
+    const uid = `sch-${row.id}`;
+    li.dataset.id = row.id;
+    li.style.borderLeftColor = CATEGORIES[row.category].color;
+    for (const field of ['name', 'category', 'start', 'end'] as const) {
+      const input = li.querySelector<HTMLInputElement | HTMLSelectElement>(`[data-field="${field}"]`)!;
+      input.id = `${uid}-${field}`;
+      input.value = row[field];
+      li.querySelector<HTMLLabelElement>(`[data-for="${field}"]`)!.htmlFor = input.id;
+    }
+    li.querySelector('[data-error]')!.id = `${uid}-error`;
+    li.querySelector('[data-action="remove"]')!.setAttribute('aria-label', `Remove ${row.name || 'activity'}`);
+    return li;
+  }
+
+  function renderList(): void {
+    list.replaceChildren(...rows.map(buildRow));
+    $(root, '[data-empty]').hidden = rows.length > 0;
+    update();
+  }
+
+  function focusRow(id: string): void {
+    const input = findRowElement(id)?.querySelector<HTMLInputElement>('[data-field="name"]');
+    input?.focus();
+    input?.select();
+  }
+
+  function lanes(entries: ScheduleEntry[]) {
+    const blocks = entries
+      .flatMap((e) => toIntervals(e.start, e.end).map((iv) => ({ ...iv, entry: e })))
+      .sort((a, b) => a.start - b.start);
+    const laneEnds: number[] = [];
+    return blocks.map((b) => {
+      let lane = laneEnds.findIndex((end) => end <= b.start);
+      if (lane === -1) {
+        lane = laneEnds.length;
+        laneEnds.push(b.end);
+      } else laneEnds[lane] = b.end;
+      return { ...b, lane };
+    });
+  }
+
+  function renderSaveState(): void {
+    const current = saved.find((s) => s.id === currentId);
+    let text = '';
+    let canRevert = false;
+    if (current) {
+      canRevert = !(current.name === sanitizeText(nameInput.value) && sameRows(current.entries, rows));
+      text = canRevert
+        ? `Unsaved changes to “${current.name}” — kept as a draft on this device until you save.`
+        : `All changes saved in “${current.name}”.`;
+    } else if (hasDraft) text = 'Not saved as a named schedule yet. Your work in progress is kept on this device.';
+    else if (sharedUnsaved) text = 'This shared schedule is not stored yet. Press “Save on this device” to keep it.';
+    const el = $(root, '[data-out="save-state"]');
+    if (el.textContent !== text) el.textContent = text;
+    $(root, '[data-action="revert"]').hidden = !canRevert;
+  }
+
+  function renderNow(): void {
+    const date = new Date();
+    const minute = date.getHours() * MINUTES_PER_HOUR + date.getMinutes();
+    nowMarker.style.left = `${(minute / MINUTES_PER_DAY) * 100}%`;
+
+    const { current, next, minutesUntilNext } = statusAt(validEntries, minute);
+    let activity = 'nothing scheduled yet';
+    if (current.length === 1) activity = `${current[0]!.name} until ${formatClock(current[0]!.end)}`;
+    else if (current.length > 1) activity = current.map((e) => e.name).join(' + ');
+    else if (validEntries.length > 0) activity = 'free time';
+
+    const lines = [h('span', { class: 'block' }, h('strong', { text: `Now ${formatClock(minute)}` }), ` · ${activity}`)];
+    if (next && minutesUntilNext !== null) {
+      lines.push(
+        h('span', {
+          class: 'block text-slate-600 dark:text-slate-400',
+          text: `Next: ${next.name} at ${formatClock(next.start)} (in ${formatDuration(minutesUntilNext)})`,
+        }),
+      );
+    }
+    $(root, '[data-out="now"]').replaceChildren(...lines);
+  }
+
+  function renderAxis(): void {
+    for (const label of root.querySelectorAll<HTMLElement>('[data-hour]')) {
+      const hour = Number(label.dataset.hour);
+      label.textContent =
+        clockFormat() === '24h' ? String(hour).padStart(2, '0') : `${hour % 12 === 0 ? 12 : hour % 12}${hour % 24 < 12 ? 'a' : 'p'}`;
+    }
+  }
+
+  const update = scheduler(() => {
+    const valid: ScheduleEntry[] = [];
+    const durations = new Map<string, string>();
+    for (const row of rows) {
+      const li = findRowElement(row.id);
+      const { errors, start, end, entry } = inspect(row);
+      if (li) {
+        const errorEl = li.querySelector<HTMLElement>('[data-error]')!;
+        errorEl.hidden = errors.length === 0;
+        errorEl.textContent = errors.join(' ');
+        li.querySelector('[data-field="name"]')!.toggleAttribute('aria-invalid', !validateActivityName(row.name).valid);
+        li.querySelector('[data-field="start"]')!.toggleAttribute('aria-invalid', start === null || start === end);
+        li.querySelector('[data-field="end"]')!.toggleAttribute('aria-invalid', end === null || start === end);
+      }
+      if (start !== null && end !== null) {
+        const d = entryDuration({ start, end });
+        durations.set(row.id, d === 0 ? '0 min' : `${formatDuration(d)}${crossesMidnight(start, end) ? ' · overnight' : ''}`);
+      }
+      if (entry) valid.push(entry);
+    }
+    validEntries = valid;
+
+    const analysis = analyzeSchedule(valid);
+    const overlapping = new Set(analysis.overlaps.flatMap((o) => [o.firstId, o.secondId]));
+    for (const row of rows) {
+      const out = findRowElement(row.id)?.querySelector('[data-field="duration"]');
+      if (!out) continue;
+      const clash = overlapping.has(row.id);
+      out.textContent = `${durations.get(row.id) ?? '—'}${clash ? ' · overlaps' : ''}`;
+      for (const name of ['font-semibold', 'text-amber-700', 'dark:text-amber-300']) out.classList.toggle(name, clash);
+      for (const name of ['text-slate-600', 'dark:text-slate-400']) out.classList.toggle(name, !clash);
+    }
+
+    $(root, '[data-out="covered"]').textContent = formatDuration(analysis.coveredMinutes);
+    $(root, '[data-out="unscheduled"]').textContent = formatDuration(analysis.unscheduledMinutes);
+    const mini: (Node | string)[] = [`${formatDuration(analysis.coveredMinutes)} scheduled · ${formatDuration(analysis.unscheduledMinutes)} free`];
+    if (analysis.overlaps.length > 0) {
+      mini.push(
+        h('span', {
+          class: 'font-semibold text-amber-700 dark:text-amber-300',
+          text: ` · ${analysis.overlaps.length} overlap${analysis.overlaps.length === 1 ? '' : 's'}`,
+        }),
+      );
+    }
+    $(root, '[data-out="mini"]').replaceChildren(...mini);
+
+    // Timeline
+    const blocks = lanes(valid);
+    const laneCount = Math.max(1, ...blocks.map((b) => b.lane + 1));
+    timeline.style.height = `${Math.max(3.5, laneCount * 1.75)}rem`;
+    timeline.replaceChildren(
+      ...blocks.map((b) => {
+        const el = h('div', {
+          class: 'absolute rounded-sm border border-white/70 dark:border-slate-900/70',
+          title: `${b.entry.name}: ${formatClock(b.entry.start)}–${formatClock(b.entry.end)}`,
+        });
+        el.style.left = `${(b.start / MINUTES_PER_DAY) * 100}%`;
+        el.style.width = `${((b.end - b.start) / MINUTES_PER_DAY) * 100}%`;
+        el.style.top = `${(b.lane / laneCount) * 100}%`;
+        el.style.height = `${100 / laneCount}%`;
+        el.style.backgroundColor = CATEGORIES[b.entry.category].color;
+        return el;
+      }),
+      nowMarker,
+    );
+
+    // Issues
+    const nameOf = (id: string) => valid.find((v) => v.id === id)?.name ?? 'Activity';
+    const issues = $(root, '[data-out="issues"]');
+    const issueNodes: HTMLElement[] = [];
+    if (analysis.overlaps.length > 0) {
+      issueNodes.push(
+        h(
+          'div',
+          { class: 'alert-warning' },
+          h('p', { class: 'font-semibold', text: `${analysis.overlaps.length} overlap${analysis.overlaps.length === 1 ? '' : 's'} found` }),
+          h(
+            'ul',
+            { class: 'mt-1 list-disc pl-5' },
+            ...analysis.overlaps.map((o) => h('li', { text: `${nameOf(o.firstId)} and ${nameOf(o.secondId)} overlap by ${formatDuration(o.minutes)}.` })),
+          ),
+        ),
+      );
+    }
+    const invalid = rows.length - valid.length;
+    if (invalid > 0) {
+      issueNodes.push(h('p', { class: 'alert-error', text: `${invalid} ${invalid === 1 ? 'activity has' : 'activities have'} missing or invalid details and ${invalid === 1 ? 'is' : 'are'} not included.` }));
+    }
+    if (issueNodes.length === 0 && valid.length > 0) {
+      issueNodes.push(h('p', { class: 'alert-success', text: 'No overlapping activities.' }));
+    }
+    issues.replaceChildren(...issueNodes);
+
+    // Free periods, each with a shortcut that fills it
+    const gaps = analysis.gaps;
+    $(root, '[data-out="gaps"]').replaceChildren(
+      ...(gaps.length === 0
+        ? [h('li', { text: 'No free periods — every minute is scheduled.' })]
+        : gaps.map((g) => {
+            const wholeDay = g.minutes === MINUTES_PER_DAY;
+            return h(
+              'li',
+              { class: 'flex items-center justify-between gap-2 tabular-nums' },
+              h('span', { text: wholeDay ? 'Whole day' : `${formatClock(g.start)}–${formatClock(g.end)}` }),
+              h(
+                'span',
+                { class: 'flex items-center gap-2' },
+                h('span', { text: formatDuration(g.minutes) }),
+                wholeDay
+                  ? null
+                  : h('button', {
+                      type: 'button',
+                      class: 'btn-secondary min-h-8 px-2 py-0.5 text-xs',
+                      'data-fill-start': g.start,
+                      'data-fill-end': g.end,
+                      'data-no-print': true,
+                      'aria-label': `Add an activity from ${formatClock(g.start)} to ${formatClock(g.end)}`,
+                      text: '+ Add',
+                    }),
+              ),
+            );
+          })),
+    );
+
+    // Key totals
+    const t = analysis.categoryTotals;
+    const keyTotals: [string, number][] = [
+      ['Sleep', t.sleep ?? 0],
+      ['Work', t.work ?? 0],
+      ['Exercise', t.exercise ?? 0],
+      ['Chores', t.household ?? 0],
+      ['Leisure', t.leisure ?? 0],
+      ['Unscheduled', analysis.unscheduledMinutes],
+    ];
+    $(root, '[data-out="key-totals"]').replaceChildren(
+      ...keyTotals.map(([label, m]) =>
+        h('div', { class: 'stat p-2' }, h('dt', { class: 'stat-label', text: label }), h('dd', { class: 'font-semibold tabular-nums', text: formatDuration(m) })),
+      ),
+    );
+
+    $(root, '[data-out="categories"]').replaceChildren(
+      ...Object.entries(t)
+        .sort((a, b) => b[1] - a[1])
+        .map(([cat, m]) => {
+          const swatch = h('span', { class: 'inline-block size-3 rounded-sm' });
+          swatch.style.backgroundColor = CATEGORIES[cat as CategoryId].color;
+          return h(
+            'li',
+            { class: 'flex items-center justify-between gap-2' },
+            h('span', { class: 'flex items-center gap-2' }, swatch, CATEGORIES[cat as CategoryId].label),
+            h('span', { class: 'tabular-nums', text: formatDuration(m) }),
+          );
+        }),
+    );
+
+    renderSaveState();
+    renderNow();
+  });
+
+  list.addEventListener('input', (event) => {
+    const target = event.target as HTMLInputElement | HTMLSelectElement;
+    const li = target.closest<HTMLLIElement>('[data-row]');
+    const row = rows.find((r) => r.id === li?.dataset.id);
+    const field = target.dataset.field as keyof Row | undefined;
+    if (!li || !row || !field || field === 'id') return;
+    if (field === 'category') {
+      if (isCategoryId(target.value)) {
+        row.category = target.value;
+        li.style.borderLeftColor = CATEGORIES[row.category].color;
+      }
+    } else row[field] = target.value;
+    if (field === 'name') li.querySelector('[data-action="remove"]')!.setAttribute('aria-label', `Remove ${row.name || 'activity'}`);
+    clearUndo();
+    changed();
+  });
+
+  nameInput.addEventListener('input', () => {
+    clearUndo();
+    changed();
+  });
+
+  list.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest('[data-action="remove"]');
+    if (!button) return;
+    const id = button.closest<HTMLLIElement>('[data-row]')!.dataset.id;
+    const index = rows.findIndex((r) => r.id === id);
+    if (index === -1) return;
+    const name = rows[index]!.name || 'activity';
+    checkpoint(`removing “${name}”`);
+    rows.splice(index, 1);
+    renderList();
+    changed();
+    toast(`Removed “${name}”.`, undoAction);
+    const next = list.querySelectorAll<HTMLInputElement>('[data-field="name"]')[Math.min(index, rows.length - 1)];
+    (next ?? root.querySelector<HTMLButtonElement>('[data-action="add"]'))?.focus();
+  });
+
+  const on = (action: string, fn: () => void) => root.querySelector(`[data-action="${action}"]`)?.addEventListener('click', fn);
+
+  on('add', () => {
+    const lastRow = sortByStart(
+      rows.map((r) => ({ ...r, start: parseTimeOfDay(r.start) ?? 0, endMin: parseTimeOfDay(r.end) ?? 0 })),
+    ).at(-1);
+    const start = lastRow ? formatTimeOfDay(lastRow.endMin) : '09:00';
+    const end = formatTimeOfDay((parseTimeOfDay(start) ?? 540) + 30);
+    const row: Row = { id: createId(), name: 'New activity', category: 'other', start, end };
+    clearUndo();
+    rows.push(row);
+    renderList();
+    changed();
+    focusRow(row.id);
+    track('schedule_created', { calculator: 'schedule' });
+  });
+
+  $(root, '[data-out="gaps"]').addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLElement>('[data-fill-start]');
+    if (!button) return;
+    const start = Number(button.dataset.fillStart);
+    const row: Row = {
+      id: createId(),
+      name: 'New activity',
+      category: 'other',
+      start: formatTimeOfDay(start),
+      end: formatTimeOfDay(Number(button.dataset.fillEnd)),
+    };
+    // A free period always begins where some activity ends, so the new activity belongs right after that one.
+    const before = rows.findLastIndex((r) => parseTimeOfDay(r.end) === start);
+    checkpoint('filling the free period');
+    rows.splice(before === -1 ? rows.length : before + 1, 0, row);
+    renderList();
+    changed();
+    focusRow(row.id);
+  });
+
+  on('sort', () => {
+    checkpoint('sorting');
+    rows.sort((a, b) => (parseTimeOfDay(a.start) ?? 9999) - (parseTimeOfDay(b.start) ?? 9999));
+    renderList();
+    changed();
+    toast('Activities sorted by start time.', undoAction);
+  });
+
+  on('undo', undo);
+
+  function persist(asCopy: boolean): void {
+    const name = sanitizeText(nameInput.value) || 'Untitled schedule';
+    nameInput.value = name;
+    if (asCopy || currentId === null) {
+      currentId = createId();
+      saved.push({ id: currentId, name: asCopy ? `${name} (copy)` : name, entries: structuredClone(rows), updatedAt: new Date().toISOString() });
+      if (asCopy) nameInput.value = `${name} (copy)`;
+    } else {
+      const existing = saved.find((s) => s.id === currentId)!;
+      existing.name = name;
+      existing.entries = structuredClone(rows);
+      existing.updatedAt = new Date().toISOString();
+    }
+    const ok = store.set(STORAGE_KEY, saved) && store.set(LAST_KEY, currentId);
+    clearUndo();
+    renderSelect();
+    changed();
+    toast(ok ? `Saved “${nameInput.value}” on this device.` : 'Could not save: browser storage is unavailable.');
+    if (ok) track('schedule_saved', { calculator: 'schedule' });
+  }
+
+  on('save', () => persist(false));
+  on('duplicate', () => persist(true));
+
+  on('revert', () => {
+    const current = saved.find((s) => s.id === currentId);
+    if (!current) return;
+    checkpoint('discarding your changes');
+    rows = structuredClone(current.entries);
+    nameInput.value = current.name;
+    renderList();
+    changed();
+    toast(`Went back to the saved “${current.name}”.`, undoAction);
+    root.querySelector<HTMLButtonElement>('[data-action="save"]')?.focus();
+  });
+
+  function replaceSchedule(label: string, entries: Row[], name: string, message: string): void {
+    checkpoint(label);
+    currentId = null;
+    rows = entries;
+    nameInput.value = name;
+    renderSelect();
+    renderList();
+    changed();
+    toast(message, undoAction);
+  }
+
+  on('new', () => {
+    replaceSchedule('starting a blank schedule', [], 'New schedule', 'Started a blank schedule.');
+    track('schedule_created', { calculator: 'schedule' });
+  });
+
+  templateSelect.addEventListener('change', () => {
+    const chosen = SCHEDULE_TEMPLATES.find((t) => t.id === templateSelect.value);
+    templateSelect.value = '';
+    if (!chosen) return;
+    replaceSchedule(`loading the “${chosen.label}” template`, fromTemplate(chosen.id), chosen.label, `Loaded the “${chosen.label}” template. Adjust it, then save it.`);
+  });
+
+  on('delete', () => {
+    const current = saved.find((s) => s.id === currentId);
+    if (!current || !confirm(`Delete the saved schedule “${current.name}” from this device?`)) return;
+    saved = saved.filter((s) => s.id !== currentId);
+    currentId = null;
+    store.set(STORAGE_KEY, saved);
+    store.remove(LAST_KEY);
+    clearUndo();
+    renderSelect();
+    changed();
+    toast(`Deleted “${current.name}”. Its activities stay here as an unsaved draft.`);
+  });
+
+  select.addEventListener('change', () => {
+    const chosen = saved.find((s) => s.id === select.value);
+    if (!chosen) {
+      currentId = null;
+      renderSelect();
+      changed();
+      return;
+    }
+    checkpoint(`switching to “${chosen.name}”`);
+    currentId = chosen.id;
+    rows = structuredClone(chosen.entries);
+    nameInput.value = chosen.name;
+    store.set(LAST_KEY, currentId);
+    renderSelect();
+    renderList();
+    changed();
+    toast(`Loaded “${chosen.name}”.`, undoAction);
+  });
+
+  on('share', async () => {
+    const entries = validEntries.filter((e) => entryDuration(e) > 0);
+    if (entries.length === 0) {
+      toast('Add at least one complete activity before sharing.');
+      return;
+    }
+    const token = encodeSharedSchedule({
+      name: sanitizeText(nameInput.value) || 'Shared schedule',
+      entries: entries.map((e) => ({ name: e.name, category: e.category, start: e.start, end: e.end })),
+    });
+    const url = `${location.origin}${location.pathname}#${SHARE_PARAM}=${token}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast('Link copied. It contains this schedule itself — nothing is uploaded.', undefined, 7000);
+    } catch {
+      window.prompt('Copy this link to share your schedule:', url);
+    }
+    track('export', { calculator: 'schedule', format: 'link' });
+  });
+
+  on('calendar', () => {
+    const entries = validEntries.filter((e) => entryDuration(e) > 0);
+    if (entries.length === 0) {
+      toast('Add at least one complete activity before exporting.');
+      return;
+    }
+    const today = new Date();
+    const ics = toIcs(
+      entries.map((e) => ({ id: e.id, name: e.name, start: e.start, end: e.end, category: CATEGORIES[e.category].label })),
+      {
+        date: { year: today.getFullYear(), month: today.getMonth() + 1, day: today.getDate() },
+        repeat: isCalendarRepeat(repeatSelect.value) ? repeatSelect.value : 'none',
+        stamp: today,
+        calendarName: sanitizeText(nameInput.value) || 'DailyBalance schedule',
+      },
+    );
+    downloadFile('dailybalance-schedule.ics', ics, 'text/calendar;charset=utf-8', { bom: false });
+    toast('Calendar file downloaded. Open it to add the activities to your calendar.');
+    track('export', { calculator: 'schedule', format: 'ics' });
+  });
+
+  on('export', () => {
+    const data = sortByStart(rows.map((r) => ({ ...r, start: parseTimeOfDay(r.start) ?? 0, startText: r.start }))).map((r) => {
+      const s = parseTimeOfDay(r.startText);
+      const e = parseTimeOfDay(r.end);
+      return [sanitizeText(r.name), CATEGORIES[r.category].label, r.startText, r.end, s !== null && e !== null ? entryDuration({ start: s, end: e }) : ''];
+    });
+    downloadFile('dailybalance-schedule.csv', toCsv([['Activity', 'Category', 'Start', 'End', 'Minutes'], ...data]));
+    track('export', { calculator: 'schedule', format: 'csv' });
+  });
+
+  on('print', () => window.print());
+  onFirstInteraction(root, () => track('calculator_used', { calculator: 'schedule' }));
+
+  onClockChange(() => {
+    renderAxis();
+    update();
+  });
+  window.setInterval(renderNow, 30_000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') saveDraft.flush();
+    else renderNow();
+  });
+  window.addEventListener('pagehide', () => saveDraft.flush());
+
+  // A share link is shown without touching stored data until the visitor edits or saves it.
+  const shareToken = readShareToken(location.hash);
+  let shareMessage = '';
+  if (shareToken) {
+    history.replaceState(null, '', location.pathname + location.search);
+    const shared = decodeSharedSchedule(shareToken);
+    if (shared) {
+      checkpoint('opening the shared schedule');
+      rows = shared.entries.map((e) => ({
+        id: createId(),
+        name: e.name,
+        category: e.category,
+        start: formatTimeOfDay(e.start),
+        end: formatTimeOfDay(e.end),
+      }));
+      nameInput.value = shared.name;
+      currentId = null;
+      hasDraft = false;
+      sharedUnsaved = true;
+      shareMessage = `Opened the shared schedule “${shared.name}”.`;
+    } else shareMessage = 'That share link is incomplete or damaged, so it could not be opened.';
+  }
+
+  renderAxis();
+  renderSelect();
+  renderList();
+  if (shareMessage) toast(shareMessage, undoState ? undoAction : undefined);
+</script>

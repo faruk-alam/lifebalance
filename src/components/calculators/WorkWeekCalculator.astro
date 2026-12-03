@@ -1,0 +1,190 @@
+---
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const defaults = DAYS.map((day, i) => ({
+  day,
+  mode: i < 5 ? (i === 1 || i === 3 ? 'remote' : 'office') : 'off',
+  hours: i < 5 ? 8 : 0,
+  minutes: 0,
+  commute: i < 5 ? 60 : 0,
+}));
+---
+
+<div data-workweek class="card">
+  <div class="max-w-sm">
+    <span class="field-label" id="ww-contract-label">Contracted hours per week</span>
+    <div class="flex gap-2" role="group" aria-labelledby="ww-contract-label">
+      <label class="sr-only" for="ww-contract-h">Contracted weekly hours</label>
+      <input id="ww-contract-h" data-in="contract-h" class="input" type="number" inputmode="numeric" min="0" max="168" step="1" value="40" />
+      <span class="self-center text-sm">h</span>
+      <label class="sr-only" for="ww-contract-m">Contracted weekly minutes</label>
+      <input id="ww-contract-m" data-in="contract-m" class="input" type="number" inputmode="numeric" min="0" max="59" step="5" value="0" />
+      <span class="self-center text-sm">min</span>
+    </div>
+  </div>
+
+  <div class="mt-5 overflow-x-auto">
+    <table class="w-full min-w-[34rem] text-sm">
+      <caption class="sr-only">Weekly working hours by day</caption>
+      <thead>
+        <tr class="border-b border-slate-200 text-left text-xs tracking-wide text-slate-600 uppercase dark:border-slate-700 dark:text-slate-400">
+          <th scope="col" class="py-2 pr-2">Day</th>
+          <th scope="col" class="py-2 pr-2">Where</th>
+          <th scope="col" class="py-2 pr-2">Hours worked</th>
+          <th scope="col" class="py-2 pr-2">Minutes</th>
+          <th scope="col" class="py-2">Commute (min)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          defaults.map((d, i) => (
+            <tr data-day={i} class="border-b border-slate-100 dark:border-slate-800">
+              <th scope="row" class="py-2 pr-2 text-left font-medium">{d.day}</th>
+              <td class="py-2 pr-2">
+                <label class="sr-only" for={`ww-mode-${i}`}>{d.day}: work location</label>
+                <select id={`ww-mode-${i}`} data-field="mode" class="input-sm">
+                  <option value="office" selected={d.mode === 'office'}>Office</option>
+                  <option value="remote" selected={d.mode === 'remote'}>Remote</option>
+                  <option value="off" selected={d.mode === 'off'}>Day off</option>
+                </select>
+              </td>
+              <td class="py-2 pr-2">
+                <label class="sr-only" for={`ww-h-${i}`}>{d.day}: hours worked</label>
+                <input id={`ww-h-${i}`} data-field="hours" class="input-sm w-20" type="number" inputmode="numeric" min="0" max="24" step="1" value={d.hours} />
+              </td>
+              <td class="py-2 pr-2">
+                <label class="sr-only" for={`ww-m-${i}`}>{d.day}: minutes worked</label>
+                <input id={`ww-m-${i}`} data-field="minutes" class="input-sm w-20" type="number" inputmode="numeric" min="0" max="59" step="5" value={d.minutes} />
+              </td>
+              <td class="py-2">
+                <label class="sr-only" for={`ww-c-${i}`}>{d.day}: round-trip commute in minutes</label>
+                <input id={`ww-c-${i}`} data-field="commute" class="input-sm w-24" type="number" inputmode="numeric" min="0" max="600" step="5" value={d.commute} />
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">Enter hours actually worked, excluding unpaid breaks. Commuting only counts on office days.</p>
+
+  <div class="mt-4 flex flex-wrap gap-2" data-no-print>
+    <button type="button" class="btn-secondary" data-action="save">Save on this device</button>
+    <button type="button" class="btn-secondary" data-action="export">Export CSV</button>
+  </div>
+  <p data-status role="status" aria-live="polite" class="mt-2 min-h-5 text-sm text-slate-600 dark:text-slate-400"></p>
+
+  <div data-out="errors" class="alert-error mt-4" hidden></div>
+  <div data-out="results" class="mt-4 min-h-48" aria-live="polite"></div>
+</div>
+
+<script>
+  import { calculateWorkWeek, type WorkMode, type WorkWeekDay } from '../../utils/work';
+  import { formatDuration, MINUTES_PER_HOUR, toDecimalHours } from '../../utils/time';
+  import { parseNumberInput, validateHoursMinutes, validateMinutesValue } from '../../utils/validation';
+  import { browserStore } from '../../utils/storage';
+  import { downloadFile, toCsv } from '../../utils/export';
+  import { track } from '../../utils/analytics';
+  import { $, $$, flash, h, onFirstInteraction, scheduler } from '../../scripts/dom';
+
+  const STORAGE_KEY = 'work-week';
+  const store = browserStore();
+  const root = $(document, '[data-workweek]');
+  const rows = $$<HTMLTableRowElement>(root, 'tr[data-day]');
+  const status = root.querySelector('[data-status]');
+
+  type SavedWeek = { contractH: string; contractM: string; days: { mode: string; hours: string; minutes: string; commute: string }[] };
+  const isSaved = (v: unknown): v is SavedWeek => !!v && Array.isArray((v as SavedWeek).days) && (v as SavedWeek).days.length === 7;
+  const saved = store.get<SavedWeek | null>(STORAGE_KEY, null, (v): v is SavedWeek | null => v === null || isSaved(v));
+  if (saved) {
+    $<HTMLInputElement>(root, '[data-in="contract-h"]').value = saved.contractH;
+    $<HTMLInputElement>(root, '[data-in="contract-m"]').value = saved.contractM;
+    saved.days.forEach((d, i) => {
+      const row = rows[i]!;
+      for (const f of ['mode', 'hours', 'minutes', 'commute'] as const) $<HTMLInputElement>(row, `[data-field="${f}"]`).value = d[f];
+    });
+  }
+
+  const field = (row: Element, f: string) => $<HTMLInputElement>(row, `[data-field="${f}"]`);
+
+  function snapshot(): SavedWeek {
+    return {
+      contractH: $<HTMLInputElement>(root, '[data-in="contract-h"]').value,
+      contractM: $<HTMLInputElement>(root, '[data-in="contract-m"]').value,
+      days: rows.map((r) => ({ mode: field(r, 'mode').value, hours: field(r, 'hours').value, minutes: field(r, 'minutes').value, commute: field(r, 'commute').value })),
+    };
+  }
+
+  const stat = (label: string, value: string) => h('div', { class: 'stat' }, h('dt', { class: 'stat-label', text: label }), h('dd', { class: 'stat-value', text: value }));
+
+  const update = scheduler(() => {
+    const errors: string[] = [];
+    const days: WorkWeekDay[] = rows.map((row) => {
+      const dayName = row.querySelector('th')!.textContent!.trim();
+      const mode = field(row, 'mode').value as WorkMode;
+      const hours = parseNumberInput(field(row, 'hours').value);
+      const minutes = parseNumberInput(field(row, 'minutes').value);
+      const commute = parseNumberInput(field(row, 'commute').value);
+      const off = mode === 'off';
+      for (const f of ['hours', 'minutes', 'commute']) field(row, f).disabled = off || (f === 'commute' && mode !== 'office');
+      const hmErrors = off ? [] : validateHoursMinutes(hours, minutes).errors;
+      const cErrors = mode === 'office' ? validateMinutesValue(commute, 'Commute', { max: 600 }).errors : [];
+      field(row, 'hours').toggleAttribute('aria-invalid', hmErrors.length > 0);
+      field(row, 'minutes').toggleAttribute('aria-invalid', hmErrors.length > 0);
+      field(row, 'commute').toggleAttribute('aria-invalid', cErrors.length > 0);
+      errors.push(...[...hmErrors, ...cErrors].map((e) => `${dayName}: ${e}`));
+      return { day: dayName, mode, workedMinutes: (hours ?? 0) * MINUTES_PER_HOUR + (minutes ?? 0), commuteMinutes: commute ?? 0 };
+    });
+    const ch = parseNumberInput($<HTMLInputElement>(root, '[data-in="contract-h"]').value);
+    const cm = parseNumberInput($<HTMLInputElement>(root, '[data-in="contract-m"]').value);
+    const contractErrors = validateHoursMinutes(ch, cm, { maxTotalMinutes: 168 * 60 }).errors;
+    errors.push(...contractErrors.map((e) => `Contracted hours: ${e}`));
+
+    const errEl = $(root, '[data-out="errors"]');
+    errEl.hidden = errors.length === 0;
+    errEl.textContent = errors.join(' ');
+    const results = $(root, '[data-out="results"]');
+    if (errors.length > 0) {
+      results.replaceChildren();
+      return;
+    }
+
+    const r = calculateWorkWeek(days, ch! * MINUTES_PER_HOUR + cm!);
+    results.replaceChildren(
+      h('p', { class: 'text-lg', text: `You work ${formatDuration(r.workedMinutes)} (${toDecimalHours(r.workedMinutes)} hours) this week.` }),
+      h(
+        'dl',
+        { class: 'mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4' },
+        stat('Worked', formatDuration(r.workedMinutes)),
+        stat(r.overtimeMinutes > 0 ? 'Overtime' : 'Below contract', formatDuration(r.overtimeMinutes > 0 ? r.overtimeMinutes : r.underMinutes)),
+        stat('Commuting', formatDuration(r.commuteMinutes)),
+        stat('Work + commute', formatDuration(r.workRelatedMinutes)),
+        stat('Office days', String(r.officeDays)),
+        stat('Remote days', String(r.remoteDays)),
+        stat('Days off', String(r.daysOff)),
+        stat('Average per working day', formatDuration(r.averagePerWorkingDay)),
+      ),
+    );
+  });
+
+  root.addEventListener('input', update);
+  root.addEventListener('change', update);
+
+  root.querySelector('[data-action="save"]')?.addEventListener('click', () => {
+    const ok = store.set(STORAGE_KEY, snapshot());
+    flash(status, ok ? 'Week saved on this device.' : 'Could not save: browser storage is unavailable.');
+    if (ok) track('schedule_saved', { calculator: 'work-week' });
+  });
+  root.querySelector('[data-action="export"]')?.addEventListener('click', () => {
+    const s = snapshot();
+    const names = rows.map((r) => r.querySelector('th')!.textContent!.trim());
+    downloadFile(
+      'dailybalance-work-week.csv',
+      toCsv([['Day', 'Where', 'Minutes worked', 'Commute minutes'], ...s.days.map((d, i) => [names[i]!, d.mode, d.mode === 'off' ? 0 : (Number(d.hours) || 0) * 60 + (Number(d.minutes) || 0), d.mode === 'office' ? Number(d.commute) || 0 : 0])]),
+    );
+    track('export', { calculator: 'work-week', format: 'csv' });
+  });
+
+  onFirstInteraction(root, () => track('calculator_used', { calculator: 'work-week' }));
+  update();
+  if (saved) flash(status, 'Restored the week you saved on this device.');
+</script>

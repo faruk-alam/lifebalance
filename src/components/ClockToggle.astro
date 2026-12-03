@@ -1,0 +1,32 @@
+---
+/** Switches how clock times are shown in results (see src/scripts/clock.ts). Use at most once per page. */
+const options = [
+  { value: '12h', label: '12h', name: '12-hour clock (AM/PM)' },
+  { value: '24h', label: '24h', name: '24-hour clock' },
+];
+---
+
+<div
+  role="group"
+  aria-label="Clock format"
+  class="inline-flex shrink-0 overflow-hidden rounded-lg border border-slate-300 text-xs font-semibold dark:border-slate-700"
+  data-no-print
+>
+  {
+    options.map((option) => (
+      <button
+        type="button"
+        data-clock={option.value}
+        aria-pressed={option.value === '24h' ? 'true' : 'false'}
+        title={option.name}
+        class="min-h-9 cursor-pointer bg-white px-3 text-slate-700 hover:bg-slate-100 aria-pressed:bg-brand-700 aria-pressed:text-white dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:aria-pressed:bg-brand-500 dark:aria-pressed:text-slate-950"
+      >
+        {option.label}
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  import '../scripts/clock';
+</script>

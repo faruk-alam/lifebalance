@@ -1,0 +1,79 @@
+---
+import { CATEGORIES, CATEGORY_IDS, type CategoryId } from '../../data/categories';
+
+interface Props {
+  uid: string;
+  name?: string;
+  category?: CategoryId;
+  hours?: number | string;
+  minutes?: number | string;
+  percent?: string;
+}
+
+const { uid, name = '', category = 'other', hours = '', minutes = '', percent = '' } = Astro.props;
+---
+
+<li
+  data-row
+  class="flex flex-wrap items-center gap-2 border-b border-slate-200 py-3 last:border-b-0 sm:grid sm:grid-cols-[minmax(0,2fr)_minmax(0,1.6fr)_4rem_4rem_3.25rem_2.75rem] dark:border-slate-800"
+>
+  <div class="basis-full">
+    <label class="sr-only" for={`${uid}-name`} data-for="name">Activity</label>
+    <input
+      id={`${uid}-name`}
+      data-field="name"
+      class="input-sm"
+      type="text"
+      maxlength="60"
+      autocomplete="off"
+      placeholder="Activity name"
+      required
+      value={name}
+    />
+  </div>
+  <div class="basis-full">
+    <label class="sr-only" for={`${uid}-category`} data-for="category">Category</label>
+    <select id={`${uid}-category`} data-field="category" class="input-sm">
+      {CATEGORY_IDS.map((id) => <option value={id} selected={id === category}>{CATEGORIES[id].label}</option>)}
+    </select>
+  </div>
+  <div class="flex items-center gap-1">
+    <label class="sr-only" for={`${uid}-hours`} data-for="hours">Hours</label>
+    <input
+      id={`${uid}-hours`}
+      data-field="hours"
+      class="input-sm w-14 tabular-nums sm:w-full"
+      type="number"
+      inputmode="numeric"
+      min="0"
+      max="24"
+      step="1"
+      value={hours}
+    />
+    <span class="text-sm text-slate-600 sm:hidden dark:text-slate-400" aria-hidden="true">h</span>
+  </div>
+  <div class="flex items-center gap-1">
+    <label class="sr-only" for={`${uid}-minutes`} data-for="minutes">Minutes</label>
+    <input
+      id={`${uid}-minutes`}
+      data-field="minutes"
+      class="input-sm w-14 tabular-nums sm:w-full"
+      type="number"
+      inputmode="numeric"
+      min="0"
+      max="59"
+      step="1"
+      value={minutes}
+    />
+    <span class="text-sm text-slate-600 sm:hidden dark:text-slate-400" aria-hidden="true">min</span>
+  </div>
+  <output data-field="percent" class="ml-auto text-right text-sm text-slate-600 tabular-nums sm:ml-0 sm:text-center dark:text-slate-400"
+    >{percent}</output
+  >
+  <button type="button" data-action="remove" class="btn-icon" aria-label={`Remove ${name || 'activity'}`}>
+    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18"></path>
+    </svg>
+  </button>
+  <p data-error id={`${uid}-error`} class="basis-full text-sm text-red-700 sm:col-span-full dark:text-red-300" hidden></p>
+</li>

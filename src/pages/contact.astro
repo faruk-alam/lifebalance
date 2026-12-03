@@ -1,0 +1,31 @@
+---
+import ProseLayout from '../layouts/ProseLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<ProseLayout
+  title="Contact DailyBalance"
+  description="Contact the DailyBalance team to report a calculation error, suggest a feature or ask a question about privacy or the site."
+  h1="Contact us"
+  path="/contact/"
+  label="Contact"
+>
+  <p>We welcome corrections, suggestions and questions. Email us at:</p>
+  <p class="text-lg"><a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a></p>
+
+  <h2>Reporting a calculation problem</h2>
+  <p>To help us reproduce it, please include:</p>
+  <ul>
+    <li>the calculator page address;</li>
+    <li>the values you entered (you may change personal details — we only need the numbers);</li>
+    <li>the result you expected and the result you saw;</li>
+    <li>your browser and device.</li>
+  </ul>
+
+  <h2>Privacy requests</h2>
+  <p>
+    DailyBalance does not keep accounts or store your schedules on a server, so in most cases there is no personal data for us to access or delete. You
+    can remove everything saved in your browser with “Delete my saved data” in the footer. For other privacy questions, see the
+    <a href="/privacy-policy/">privacy policy</a>.
+  </p>
+</ProseLayout>

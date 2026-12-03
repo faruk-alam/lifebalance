@@ -1,0 +1,74 @@
+---
+import ProseLayout from '../layouts/ProseLayout.astro';
+---
+
+<ProseLayout
+  title="Install DailyBalance as an App"
+  description="How to install DailyBalance on Android, iPhone, iPad, Windows, macOS and ChromeOS, and use the main calculators offline."
+  h1="Install DailyBalance"
+  path="/install/"
+  label="Install"
+>
+  <p>
+    DailyBalance is a Progressive Web App (PWA). You can add it to your home screen or desktop and open it like an app — no app store needed. After your
+    first visit, the main calculators also work offline.
+  </p>
+
+  <div data-install class="not-prose my-6" hidden>
+    <button type="button" class="btn-primary" data-install-button>Install DailyBalance</button>
+  </div>
+
+  <h2>Android (Chrome, Edge, Samsung Internet)</h2>
+  <ol>
+    <li>Open DailyBalance in your browser.</li>
+    <li>Tap the browser menu (⋮) and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+    <li>Confirm. DailyBalance appears with your other apps.</li>
+  </ol>
+
+  <h2>iPhone and iPad (Safari)</h2>
+  <ol>
+    <li>Open DailyBalance in Safari.</li>
+    <li>Tap the <strong>Share</strong> button.</li>
+    <li>Choose <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
+  </ol>
+
+  <h2>Windows, macOS, Linux and ChromeOS (Chrome or Edge)</h2>
+  <ol>
+    <li>Open DailyBalance.</li>
+    <li>Click the install icon in the address bar, or open the browser menu and choose <strong>Install DailyBalance</strong> (Edge: <strong>Apps → Install this site as an app</strong>).</li>
+  </ol>
+
+  <h2>Offline use and updates</h2>
+  <ul>
+    <li>Pages you have visited, plus the main calculators, are available offline.</li>
+    <li>When a new version is published, DailyBalance shows a “new version available” message. Choose <strong>Reload</strong> to update.</li>
+    <li>Your saved schedules stay on your device and are not affected by updates.</li>
+  </ul>
+
+  <h2>Uninstalling</h2>
+  <p>
+    Remove DailyBalance like any other app. To also delete saved schedules, use “Delete my saved data” in the footer before uninstalling, or clear site data
+    in your browser.
+  </p>
+</ProseLayout>
+
+<script>
+  interface BeforeInstallPromptEvent extends Event {
+    prompt(): Promise<void>;
+    userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+  }
+  let deferred: BeforeInstallPromptEvent | null = null;
+  const wrapper = document.querySelector<HTMLElement>('[data-install]');
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferred = event as BeforeInstallPromptEvent;
+    if (wrapper) wrapper.hidden = false;
+  });
+  document.querySelector('[data-install-button]')?.addEventListener('click', async () => {
+    if (!deferred) return;
+    await deferred.prompt();
+    await deferred.userChoice;
+    deferred = null;
+    if (wrapper) wrapper.hidden = true;
+  });
+</script>

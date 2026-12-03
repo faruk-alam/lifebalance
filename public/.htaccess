@@ -1,0 +1,57 @@
+# DailyBalance – Apache / Hostinger configuration (copied to the site root by `astro build`).
+
+Options -Indexes
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Force HTTPS (enable once an SSL certificate is active in hPanel).
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Optional: redirect the bare domain to www (or the reverse). Uncomment and edit to match SITE_URL.
+  # RewriteCond %{HTTP_HOST} ^dailybalance\.com$ [NC]
+  # RewriteRule ^ https://www.dailybalance.com%{REQUEST_URI} [L,R=301]
+
+  # Permanent redirects — keep in sync with src/data/redirects.mjs.
+  RewriteRule ^time-allocation-calculator/?$ /24-hour-calculator/ [L,R=301]
+  RewriteRule ^daily-time-planner/?$ /daily-schedule-planner/ [L,R=301]
+
+  # Add the trailing slash used by canonical URLs (directories only, never files).
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_URI} !\.[a-zA-Z0-9]+$
+  RewriteCond %{REQUEST_URI} !/$
+  RewriteRule ^(.*)$ /$1/ [L,R=301]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+  # Enable HSTS only after HTTPS works on every subdomain you use.
+  # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
+  # Hashed build assets never change: cache for a year.
+  <If "%{REQUEST_URI} =~ m#^/_astro/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  # HTML, the service worker and the manifest must always be revalidated so updates reach users.
+  <FilesMatch "\.(html|webmanifest)$|^sw\.js$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(png|svg|ico|webp|avif|jpg)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
+  AddType image/svg+xml .svg
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/javascript application/json application/manifest+json image/svg+xml application/xml
+</IfModule>

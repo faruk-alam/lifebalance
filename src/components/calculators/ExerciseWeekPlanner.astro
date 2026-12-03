@@ -1,0 +1,168 @@
+---
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const defaults = [
+  { moderate: 30, vigorous: 0, strength: false },
+  { moderate: 0, vigorous: 0, strength: true },
+  { moderate: 30, vigorous: 0, strength: false },
+  { moderate: 0, vigorous: 0, strength: false },
+  { moderate: 30, vigorous: 0, strength: true },
+  { moderate: 0, vigorous: 30, strength: false },
+  { moderate: 45, vigorous: 0, strength: false },
+];
+---
+
+<div data-exercise-week class="card">
+  <div class="overflow-x-auto">
+    <table class="w-full min-w-[32rem] text-sm">
+      <caption class="sr-only">Weekly exercise plan by day</caption>
+      <thead>
+        <tr class="border-b border-slate-200 text-left text-xs tracking-wide text-slate-600 uppercase dark:border-slate-700 dark:text-slate-400">
+          <th scope="col" class="py-2 pr-2">Day</th>
+          <th scope="col" class="py-2 pr-2">Moderate (min)</th>
+          <th scope="col" class="py-2 pr-2">Vigorous (min)</th>
+          <th scope="col" class="py-2">Strength training</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          DAYS.map((day, i) => (
+            <tr data-day={i} class="border-b border-slate-100 dark:border-slate-800">
+              <th scope="row" class="py-2 pr-2 text-left font-medium">{day}</th>
+              <td class="py-2 pr-2">
+                <label class="sr-only" for={`ex-mod-${i}`}>{day}: moderate-intensity minutes</label>
+                <input id={`ex-mod-${i}`} data-field="moderate" class="input-sm w-24" type="number" inputmode="numeric" min="0" max="600" step="5" value={defaults[i]!.moderate} />
+              </td>
+              <td class="py-2 pr-2">
+                <label class="sr-only" for={`ex-vig-${i}`}>{day}: vigorous-intensity minutes</label>
+                <input id={`ex-vig-${i}`} data-field="vigorous" class="input-sm w-24" type="number" inputmode="numeric" min="0" max="600" step="5" value={defaults[i]!.vigorous} />
+              </td>
+              <td class="py-2">
+                <label class="inline-flex min-h-10 cursor-pointer items-center gap-2">
+                  <input data-field="strength" type="checkbox" class="size-5 accent-brand-700" checked={defaults[i]!.strength} />
+                  <span class="sr-only">{day}: </span>Yes
+                </label>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="mt-4 flex flex-wrap gap-2" data-no-print>
+    <button type="button" class="btn-secondary" data-action="save">Save on this device</button>
+    <button type="button" class="btn-secondary" data-action="clear">Clear all days</button>
+  </div>
+  <p data-status role="status" aria-live="polite" class="mt-2 min-h-5 text-sm text-slate-600 dark:text-slate-400"></p>
+  <div data-out="errors" class="alert-error mt-4" hidden></div>
+  <div data-out="results" class="mt-4 min-h-56" aria-live="polite"></div>
+</div>
+
+<script>
+  import { progressTowardTarget, summarizeExerciseWeek, type ExerciseDay } from '../../utils/weekly';
+  import { formatDuration } from '../../utils/time';
+  import { parseNumberInput, validateMinutesValue } from '../../utils/validation';
+  import { browserStore } from '../../utils/storage';
+  import { track } from '../../utils/analytics';
+  import { $, $$, flash, h, onFirstInteraction, scheduler } from '../../scripts/dom';
+
+  const STORAGE_KEY = 'exercise-week';
+  const GUIDELINE_MIN = 150;
+  const GUIDELINE_MAX = 300;
+  const store = browserStore();
+  const root = $(document, '[data-exercise-week]');
+  const rows = $$<HTMLTableRowElement>(root, 'tr[data-day]');
+  const status = root.querySelector('[data-status]');
+  const f = (row: Element, name: string) => $<HTMLInputElement>(row, `[data-field="${name}"]`);
+
+  type Saved = { moderate: string; vigorous: string; strength: boolean }[];
+  const saved = store.get<Saved | null>(STORAGE_KEY, null, (v): v is Saved | null => v === null || (Array.isArray(v) && v.length === 7));
+  if (saved) {
+    saved.forEach((d, i) => {
+      f(rows[i]!, 'moderate').value = String(d.moderate);
+      f(rows[i]!, 'vigorous').value = String(d.vigorous);
+      f(rows[i]!, 'strength').checked = Boolean(d.strength);
+    });
+  }
+
+  const stat = (label: string, value: string) => h('div', { class: 'stat' }, h('dt', { class: 'stat-label', text: label }), h('dd', { class: 'stat-value', text: value }));
+
+  const update = scheduler(() => {
+    const errors: string[] = [];
+    const days: ExerciseDay[] = rows.map((row) => {
+      const name = row.querySelector('th')!.textContent!.trim();
+      const mod = parseNumberInput(f(row, 'moderate').value);
+      const vig = parseNumberInput(f(row, 'vigorous').value);
+      const e1 = validateMinutesValue(mod, `${name} moderate minutes`, { max: 600 }).errors;
+      const e2 = validateMinutesValue(vig, `${name} vigorous minutes`, { max: 600 }).errors;
+      f(row, 'moderate').toggleAttribute('aria-invalid', e1.length > 0);
+      f(row, 'vigorous').toggleAttribute('aria-invalid', e2.length > 0);
+      errors.push(...e1, ...e2);
+      return { moderateMinutes: mod ?? 0, vigorousMinutes: vig ?? 0, strength: f(row, 'strength').checked };
+    });
+    const errEl = $(root, '[data-out="errors"]');
+    errEl.hidden = errors.length === 0;
+    errEl.textContent = errors.join(' ');
+    const results = $(root, '[data-out="results"]');
+    if (errors.length) {
+      results.replaceChildren();
+      return;
+    }
+    const s = summarizeExerciseWeek(days);
+    const p = progressTowardTarget(s.moderateEquivalentMinutes, GUIDELINE_MIN);
+    const bar = h('div', { class: 'h-full rounded-full bg-brand-600' });
+    bar.style.width = `${Math.min(100, (s.moderateEquivalentMinutes / GUIDELINE_MAX) * 100)}%`;
+    const marker = h('div', { class: 'absolute inset-y-0 w-0.5 bg-slate-900 dark:bg-white' });
+    marker.style.left = `${(GUIDELINE_MIN / GUIDELINE_MAX) * 100}%`;
+
+    results.replaceChildren(
+      h(
+        'dl',
+        { class: 'grid grid-cols-2 gap-3 sm:grid-cols-4' },
+        stat('Total active time', formatDuration(s.totalMinutes)),
+        stat('Moderate-equivalent', formatDuration(s.moderateEquivalentMinutes)),
+        stat('Strength days', String(s.strengthDays)),
+        stat('Active days', `${s.activeDays} of 7`),
+      ),
+      h(
+        'div',
+        { class: 'mt-4' },
+        h('p', { class: 'text-sm font-medium', text: 'Moderate-equivalent minutes compared with the WHO adult range (150–300 min)' }),
+        h('div', { class: 'relative mt-2 h-3 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700', 'aria-hidden': 'true' }, bar, marker),
+      ),
+      h('p', {
+        class: p.met ? 'alert-success mt-4' : 'alert-info mt-4',
+        text: p.met
+          ? `Your plan reaches ${formatDuration(s.moderateEquivalentMinutes)} of moderate-equivalent activity — within or above the 150-minute starting point of the WHO guideline for adults.`
+          : `Your plan has ${formatDuration(s.moderateEquivalentMinutes)} of moderate-equivalent activity — ${formatDuration(p.remainingMinutes)} below the 150-minute starting point of the WHO guideline for adults. Any amount of activity is better than none.`,
+      }),
+      h('p', {
+        class: s.strengthDays >= 2 ? 'mt-2 text-sm' : 'mt-2 text-sm text-amber-800 dark:text-amber-200',
+        text:
+          s.strengthDays >= 2
+            ? `Muscle-strengthening on ${s.strengthDays} days matches the guideline of at least 2 days per week.`
+            : `The guideline also suggests muscle-strengthening activities on at least 2 days per week (currently ${s.strengthDays}).`,
+      }),
+    );
+  });
+
+  root.addEventListener('input', update);
+  root.addEventListener('change', update);
+  root.querySelector('[data-action="save"]')?.addEventListener('click', () => {
+    const data: Saved = rows.map((r) => ({ moderate: f(r, 'moderate').value, vigorous: f(r, 'vigorous').value, strength: f(r, 'strength').checked }));
+    const ok = store.set(STORAGE_KEY, data);
+    flash(status, ok ? 'Week saved on this device.' : 'Could not save: browser storage is unavailable.');
+    if (ok) track('schedule_saved', { calculator: 'exercise-week' });
+  });
+  root.querySelector('[data-action="clear"]')?.addEventListener('click', () => {
+    for (const r of rows) {
+      f(r, 'moderate').value = '0';
+      f(r, 'vigorous').value = '0';
+      f(r, 'strength').checked = false;
+    }
+    update();
+    flash(status, 'All days cleared.');
+  });
+  onFirstInteraction(root, () => track('calculator_used', { calculator: 'exercise-week' }));
+  update();
+  if (saved) flash(status, 'Restored the week you saved on this device.');
+</script>

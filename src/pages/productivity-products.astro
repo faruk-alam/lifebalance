@@ -1,0 +1,63 @@
+---
+import ProductGuideLayout, { type CriteriaSection } from '../layouts/ProductGuideLayout.astro';
+
+const sections: CriteriaSection[] = [
+  {
+    title: 'Planners and time-management tools',
+    intro: 'A planner — paper or digital — is where totals and schedules become daily actions.',
+    criteria: [
+      { label: 'Layout', detail: 'Hourly layouts suit time-blocking; weekly spreads suit people who plan by priorities.' },
+      { label: 'Dated vs undated', detail: 'Undated planners avoid wasted pages if you skip weeks.' },
+      { label: 'Portability', detail: 'A planner you carry is one you use. Consider size and weight.' },
+    ],
+    limitations: 'You can start with the DailyBalance schedule planner and a printed copy before buying anything.',
+  },
+  {
+    title: 'Office chairs',
+    intro: 'If you sit for most of your working day, a chair that adjusts to your body is worth careful choice.',
+    criteria: [
+      { label: 'Adjustability', detail: 'Seat height, seat depth, backrest angle, lumbar support and armrest height should all adjust.' },
+      { label: 'Size range', detail: 'Check the recommended user height and weight range and the seat dimensions.' },
+      { label: 'Warranty and returns', detail: 'Longer warranties on mechanisms and a return option for comfort are valuable.' },
+    ],
+    limitations: 'No chair removes the need to change position and take breaks during the day.',
+  },
+  {
+    title: 'Standing desks',
+    intro: 'Sit-stand desks make it easy to change position during long working days.',
+    criteria: [
+      { label: 'Height range', detail: 'Make sure both the lowest and highest positions suit your height for sitting and standing.' },
+      { label: 'Stability and load', detail: 'Check wobble at standing height and the maximum load for your monitors and equipment.' },
+      { label: 'Adjustment', detail: 'Electric desks with memory presets make switching more likely than manual cranks.' },
+    ],
+    limitations: 'Standing all day is not the goal; alternating positions and moving regularly matter more.',
+  },
+  {
+    title: 'Desk accessories',
+    intro: 'Small accessories can make a workspace more comfortable and reduce friction in the day.',
+    criteria: [
+      { label: 'Monitor position', detail: 'A monitor arm or stand helps place the top of the screen around eye level.' },
+      { label: 'Keyboard and mouse', detail: 'Choose for comfort and fit to your hand; try before buying if possible.' },
+      { label: 'Lighting', detail: 'Adjustable task lighting reduces glare and helps in the darker months.' },
+      { label: 'Focus tools', detail: 'A simple timer or noise-reducing headphones can help protect focused work blocks.' },
+    ],
+  },
+];
+---
+
+<ProductGuideLayout
+  category="productivity"
+  title="Productivity Products Guide – Planners, Chairs & Desks"
+  description="Independent buying criteria for planners, office chairs, standing desks and desk accessories that support a balanced working day — honest limitations included."
+  h1="Productivity products: what to look for"
+  lead="How to choose planners and workspace equipment that support a sustainable working day, explained with clear criteria and limitations."
+  path="/productivity-products/"
+  label="Productivity products"
+  sections={sections}
+  related={['/working-hours-calculator/', '/weekly-working-hours-calculator/', '/daily-schedule-planner/']}
+>
+  <p>
+    The most effective productivity tool is a realistic plan. Check how much time your work really takes with the
+    <a href="/working-hours-calculator/">working hours calculator</a>, then choose tools that make that time more comfortable and focused.
+  </p>
+</ProductGuideLayout>

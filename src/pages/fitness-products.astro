@@ -1,0 +1,71 @@
+---
+import ProductGuideLayout, { type CriteriaSection } from '../layouts/ProductGuideLayout.astro';
+
+const sections: CriteriaSection[] = [
+  {
+    title: 'Fitness trackers',
+    intro: 'A tracker can make daily activity visible — useful if you want to build a walking habit or keep a log of workouts.',
+    criteria: [
+      { label: 'What you will actually use', detail: 'Step counts and active minutes cover most people’s needs; advanced metrics add cost and complexity.' },
+      { label: 'Battery life', detail: 'Longer battery life means fewer gaps in your record and less charging.' },
+      { label: 'Data export and privacy', detail: 'Check whether you can export your data and read how the manufacturer stores and shares it.' },
+      { label: 'Comfort', detail: 'You are more likely to wear a light, comfortable band consistently.' },
+    ],
+    limitations: 'Wrist-based estimates of calories, heart rate and sleep are approximations and vary between devices.',
+  },
+  {
+    title: 'Smartwatches',
+    intro: 'Smartwatches combine activity tracking with notifications and apps.',
+    criteria: [
+      { label: 'Phone compatibility', detail: 'Some watches work fully only with specific phone platforms.' },
+      { label: 'Battery vs features', detail: 'Bright screens and many apps usually mean daily charging.' },
+      { label: 'Notification control', detail: 'Make sure you can limit notifications so the watch supports focus rather than interrupting it.' },
+    ],
+  },
+  {
+    title: 'Home exercise equipment',
+    intro: 'Simple equipment can make short home sessions easy to fit into a busy schedule.',
+    criteria: [
+      { label: 'Space and storage', detail: 'Measure the space you have; equipment that is hard to set up is often left unused.' },
+      { label: 'Adjustability', detail: 'Adjustable dumbbells or resistance bands with several levels allow progression without buying more.' },
+      { label: 'Safety and build quality', detail: 'Check maximum load ratings, stability and the quality of grips and fixings.' },
+    ],
+    limitations: 'Body-weight exercises and walking need no equipment. Try a routine for a few weeks before investing.',
+  },
+  {
+    title: 'Yoga accessories',
+    intro: 'A mat and a few props make stretching and yoga more comfortable at home.',
+    criteria: [
+      { label: 'Mat thickness and grip', detail: 'Thicker mats cushion knees; thinner mats give more stability for standing poses. Grip matters more than thickness for many people.' },
+      { label: 'Materials and care', detail: 'Check what the mat is made of and how it should be cleaned.' },
+      { label: 'Props', detail: 'Blocks and straps help adapt poses; start with the basics before buying sets.' },
+    ],
+  },
+  {
+    title: 'Walking equipment',
+    intro: 'Walking is one of the easiest ways to add activity to a day. The main equipment is comfortable footwear.',
+    criteria: [
+      { label: 'Footwear fit', detail: 'Try shoes later in the day when feet are slightly larger, and with the socks you will wear.' },
+      { label: 'Weather protection', detail: 'A light waterproof layer makes walking possible in more weather.' },
+      { label: 'Visibility', detail: 'Reflective details help if you walk early in the morning or after dark.' },
+    ],
+  },
+];
+---
+
+<ProductGuideLayout
+  category="fitness"
+  title="Fitness Gear Guide – Trackers, Equipment & Walking"
+  description="Independent buying criteria for fitness trackers, smartwatches, home exercise equipment, yoga accessories and walking gear, with honest limitations."
+  h1="Fitness products: what to look for"
+  lead="Criteria for choosing fitness gear that supports a realistic weekly routine — without invented ratings or exaggerated health claims."
+  path="/fitness-products/"
+  label="Fitness products"
+  sections={sections}
+  related={['/exercise-time-calculator/', '/weekly-exercise-calculator/', '/daily-schedule-planner/']}
+>
+  <p>
+    Equipment does not create time for exercise. Start by planning when you can be active with the <a href="/weekly-exercise-calculator/">weekly exercise
+    planner</a>, then choose gear that makes those sessions easier.
+  </p>
+</ProductGuideLayout>

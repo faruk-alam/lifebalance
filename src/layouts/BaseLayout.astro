@@ -1,0 +1,183 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { ADS, ANALYTICS, SEARCH_CONSOLE, SITE } from '../data/site';
+import {
+  breadcrumbSchema,
+  formatPageTitle,
+  organizationSchema,
+  serializeJsonLd,
+  webPageSchema,
+  websiteSchema,
+  type Crumb,
+} from '../utils/seo';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Breadcrumb trail excluding "Home". Omit on the homepage. */
+  breadcrumbs?: Crumb[];
+  noindex?: boolean;
+  ogType?: 'website' | 'article';
+  image?: string;
+  /** Extra schema.org nodes merged into the page @graph. */
+  schema?: Record<string, unknown>[];
+  /** Set false for pages such as 404 where a canonical is inappropriate. */
+  canonical?: boolean;
+}
+
+const {
+  title,
+  description,
+  breadcrumbs = [],
+  noindex = false,
+  ogType = 'website',
+  image = SITE.defaultOgImage,
+  schema = [],
+  canonical = true,
+} = Astro.props;
+
+const site = Astro.site ?? new URL('https://www.dailybalance.example');
+const canonicalUrl = new URL(Astro.url.pathname, site).href;
+const fullTitle = formatPageTitle(title);
+const imageUrl = new URL(image, site).href;
+const isHome = Astro.url.pathname === '/';
+const crumbs: Crumb[] = isHome ? [] : [{ label: 'Home', href: '/' }, ...breadcrumbs];
+
+const graph = noindex
+  ? []
+  : [
+      ...(isHome ? [websiteSchema(site), organizationSchema(site)] : []),
+      webPageSchema({ url: canonicalUrl, title: fullTitle, description, site }),
+      ...(crumbs.length > 1 ? [breadcrumbSchema(crumbs, site)] : []),
+      ...schema,
+    ];
+
+const adsActive = ADS.enabled && ADS.client !== '';
+const gaId = ANALYTICS.ga4MeasurementId;
+---
+
+<!doctype html>
+<html lang={SITE.locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonicalUrl} />}
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content={SITE.themeColor} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content={SITE.ogLocale} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${SITE.name} – ${SITE.tagline}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+
+    {SEARCH_CONSOLE.verificationToken && <meta name="google-site-verification" content={SEARCH_CONSOLE.verificationToken} />}
+
+    {graph.length > 0 && (
+      <script type="application/ld+json" set:html={serializeJsonLd({ '@context': 'https://schema.org', '@graph': graph })} />
+    )}
+
+    <script is:inline>
+      // Apply the saved or system theme before first paint to avoid a flash.
+      (function () {
+        try {
+          var stored = localStorage.getItem('dailybalance:theme');
+          var theme = stored ? JSON.parse(stored) : null;
+          var dark = theme === 'dark' || (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
+
+    {
+      gaId && (
+        <>
+          <script is:inline define:vars={{ gaId }}>
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function () { dataLayer.push(arguments); };
+            // Consent Mode v2: deny everything by default; the certified CMP updates consent after the user chooses.
+            gtag('consent', 'default', {
+              ad_storage: 'denied',
+              ad_user_data: 'denied',
+              ad_personalization: 'denied',
+              analytics_storage: 'denied',
+              wait_for_update: 500,
+            });
+            gtag('js', new Date());
+            gtag('config', gaId, { anonymize_ip: true });
+          </script>
+          <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} />
+        </>
+      )
+    }
+    {
+      adsActive && (
+        <script
+          is:inline
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS.client}`}
+          crossorigin="anonymous"
+        />
+      )
+    }
+    <slot name="head" />
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a
+      href="#main"
+      class="sr-only z-50 rounded-xl bg-white px-4 py-2 font-semibold focus:not-sr-only focus:fixed focus:top-3 focus:left-3 dark:bg-slate-900"
+      >Skip to main content</a
+    >
+    <Header />
+    {crumbs.length > 1 && <Breadcrumbs crumbs={crumbs} />}
+    <main id="main" class="flex-1" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <!-- Toasts share one stack so that a message with an action is never covered by the update notice. -->
+    <div class="pointer-events-none fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md flex-col gap-2" data-no-print>
+      <div
+        id="app-toast"
+        role="status"
+        aria-live="polite"
+        hidden
+        class="pointer-events-auto flex items-center justify-between gap-3 rounded-2xl bg-slate-900 px-4 py-3 text-sm text-white shadow-lg dark:bg-white dark:text-slate-900"
+      >
+      </div>
+      <div
+        id="update-toast"
+        role="status"
+        aria-live="polite"
+        hidden
+        class="pointer-events-auto flex items-center justify-between gap-3 rounded-2xl bg-slate-900 p-4 text-sm text-white shadow-lg dark:bg-white dark:text-slate-900"
+      >
+        <span>A new version of DailyBalance is available.</span>
+        <button type="button" id="update-reload" class="btn bg-brand-500 text-slate-950">Reload</button>
+      </div>
+    </div>
+    <script>
+      import '../scripts/theme';
+      import '../scripts/pwa';
+    </script>
+  </body>
+</html>

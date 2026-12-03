@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="You Are Offline" description="DailyBalance is offline. Previously visited calculators remain available." noindex canonical={false}>
+  <div class="container-page py-16">
+    <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">You’re offline</h1>
+    <p class="mt-3 max-w-2xl text-lg text-slate-700 dark:text-slate-300">
+      This page isn’t available without a connection. These calculators were saved for offline use when you first visited DailyBalance:
+    </p>
+    <ul class="mt-6 grid gap-2 sm:grid-cols-2">
+      <li><a href="/24-hour-calculator/">24-hour calculator</a></li>
+      <li><a href="/daily-schedule-planner/">Daily schedule planner</a></li>
+      <li><a href="/sleep-calculator/">Sleep calculator</a></li>
+      <li><a href="/working-hours-calculator/">Working hours calculator</a></li>
+      <li><a href="/household-chores-calculator/">Household chores calculator</a></li>
+      <li><a href="/weekly-exercise-calculator/">Weekly exercise planner</a></li>
+    </ul>
+    <p class="mt-8"><button type="button" class="btn-primary" onclick="location.reload()">Try again</button></p>
+  </div>
+</BaseLayout>

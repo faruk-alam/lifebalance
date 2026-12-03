@@ -1,0 +1,74 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import { GUIDE_CATEGORIES } from '../../data/guides';
+import { SITE } from '../../data/site';
+import { articleSchema } from '../../utils/seo';
+
+export async function getStaticPaths() {
+  const guides = await getCollection('guides', ({ data }) => !data.draft);
+  return guides.map((guide) => ({ params: { slug: guide.id }, props: { guide } }));
+}
+
+const { guide } = Astro.props;
+const { Content } = await render(guide);
+const { data } = guide;
+const site = Astro.site!;
+const url = new URL(Astro.url.pathname, site).href;
+const dateFmt = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long' });
+const schema = [
+  articleSchema({
+    url,
+    title: data.title,
+    description: data.description,
+    published: data.published,
+    updated: data.updated,
+    author: data.author,
+    image: new URL(SITE.defaultOgImage, site).href,
+    site,
+  }),
+];
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  ogType="article"
+  breadcrumbs={[
+    { label: 'Guides', href: '/guides/' },
+    { label: data.title, href: `/guides/${guide.id}/` },
+  ]}
+  schema={schema}
+>
+  <article class="container-page py-8">
+    <header class="max-w-3xl">
+      <p class="text-sm font-semibold text-brand-700 dark:text-brand-200">{GUIDE_CATEGORIES[data.category]}</p>
+      <h1 class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{data.title}</h1>
+      <p class="mt-3 text-lg text-slate-700 dark:text-slate-300">{data.description}</p>
+      <p class="mt-4 text-sm text-slate-600 dark:text-slate-400">
+        By {data.author} · Published <time datetime={data.published.toISOString()}>{dateFmt.format(data.published)}</time>
+        {data.updated && <> · Updated <time datetime={data.updated.toISOString()}>{dateFmt.format(data.updated)}</time></>}
+        {data.reviewed && <> · Reviewed <time datetime={data.reviewed.toISOString()}>{dateFmt.format(data.reviewed)}</time></>}
+      </p>
+    </header>
+
+    <AdSlot position="below-intro" />
+
+    <div class="prose-content mt-6">
+      <Content />
+    </div>
+
+    <aside class="alert-info mt-10 max-w-3xl">
+      This guide offers general planning information, not medical, legal or financial advice. Health statements link to their sources; everything else
+      is practical planning advice from the DailyBalance team.
+    </aside>
+  </article>
+
+  <AdSlot position="end-of-content" />
+
+  <div class="container-page">
+    <RelatedTools hrefs={data.relatedTools} heading="Put this guide into practice" />
+  </div>
+</BaseLayout>

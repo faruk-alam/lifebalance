@@ -1,0 +1,61 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+import FrequencyCalculator from '../components/calculators/FrequencyCalculator.astro';
+import { DEFAULT_PERSONAL } from '../data/defaults';
+
+const faqs = [
+  {
+    question: 'What counts as personal time?',
+    answer:
+      'Anything outside paid work, commuting, chores and sleep: meals, personal care, time with family and friends, learning, reading, entertainment, relaxation and hobbies.',
+  },
+  {
+    question: 'Why track personal time at all?',
+    answer:
+      'Personal time is often what gets squeezed when work or chores grow. Seeing it as a weekly number makes it easier to protect the activities that matter to you.',
+  },
+  {
+    question: 'Can I add my own activities?',
+    answer: 'Yes. Use “Add activity” for anything that is not in the list, and remove activities that do not apply.',
+  },
+];
+---
+
+<CalculatorLayout
+  title="Personal Time Calculator – Family, Hobbies & Free Time"
+  description="Personal time calculator: total the time you spend on meals, family, learning, reading, entertainment, relaxation and hobbies per day and per week."
+  h1="Personal Time Calculator"
+  lead="See how much time you spend on yourself and the people around you — meals, family, learning, hobbies and rest — per day and per week."
+  breadcrumbs={[{ label: 'Personal Time Calculator', href: '/personal-time-calculator/' }]}
+  faqs={faqs}
+  related={['/24-hour-calculator/', '/daily-schedule-planner/', '/household-chores-calculator/', '/exercise-time-calculator/', '/working-hours-calculator/', '/sleep-calculator/']}
+  relatedGuides={[{ href: '/guides/how-to-make-time-for-family-and-personal-activities/', label: 'How to make time for family and personal activities' }]}
+>
+  <FrequencyCalculator id="personal" title="Your personal activities" defaults={DEFAULT_PERSONAL} />
+
+  <Fragment slot="how-to">
+    <h2>How to use the personal time calculator</h2>
+    <ol>
+      <li>Adjust the minutes per session and sessions per week for each activity.</li>
+      <li>Remove activities that do not apply and add your own.</li>
+      <li>Compare the weekly total with your other commitments in the <a href="/24-hour-calculator/">24-hour calculator</a>.</li>
+    </ol>
+    <p><strong>Formula:</strong> weekly time = minutes per session × sessions per week; daily average = weekly time ÷ 7.</p>
+  </Fragment>
+
+  <Fragment slot="examples">
+    <h2>Example</h2>
+    <p>
+      Family time of 1 hour every day (7 h), reading 20 minutes on 5 days (1 h 40 min) and a 90-minute hobby twice a week (3 h) add up to
+      <strong>11 h 40 min per week</strong> — about 1 h 40 min a day.
+    </p>
+  </Fragment>
+
+  <Fragment slot="details">
+    <h2>Protecting personal time</h2>
+    <p>
+      Activities with a fixed time in your calendar are more likely to happen. Once you know how much personal time you want each week, block it in the
+      <a href="/daily-schedule-planner/">daily schedule planner</a> just as you would a meeting.
+    </p>
+  </Fragment>
+</CalculatorLayout>

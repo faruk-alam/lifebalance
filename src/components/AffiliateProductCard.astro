@@ -1,0 +1,30 @@
+---
+import type { AffiliateProduct } from '../data/affiliates';
+
+interface Props {
+  product: AffiliateProduct;
+}
+const { product } = Astro.props;
+const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(product.lastChecked));
+---
+
+<article class="card">
+  <h4 class="text-lg font-semibold">{product.name}</h4>
+  <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Best for: {product.bestFor}</p>
+  <div class="mt-3 grid gap-3 sm:grid-cols-2">
+    <div>
+      <p class="text-sm font-semibold">Advantages</p>
+      <ul class="mt-1 list-disc pl-5 text-sm">{product.pros.map((p) => <li>{p}</li>)}</ul>
+    </div>
+    <div>
+      <p class="text-sm font-semibold">Limitations</p>
+      <ul class="mt-1 list-disc pl-5 text-sm">{product.cons.map((c) => <li>{c}</li>)}</ul>
+    </div>
+  </div>
+  <div class="mt-4 flex flex-wrap items-center gap-3">
+    <a href={product.url} rel="sponsored noopener" target="_blank" class="btn-primary" data-affiliate={product.id}>
+      Check current price at {product.merchant}<span class="sr-only"> (affiliate link, opens in a new tab)</span>
+    </a>
+    <span class="text-xs text-slate-500 dark:text-slate-400">Affiliate link · details checked {date}</span>
+  </div>
+</article>

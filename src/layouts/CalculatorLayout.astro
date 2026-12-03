@@ -1,0 +1,59 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import AdSlot from '../components/AdSlot.astro';
+import FAQ, { type FaqItem } from '../components/FAQ.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import type { Crumb } from '../utils/seo';
+
+interface Props {
+  title: string;
+  description: string;
+  h1: string;
+  lead: string;
+  breadcrumbs: Crumb[];
+  faqs: FaqItem[];
+  related: string[];
+  relatedGuides?: { href: string; label: string }[];
+}
+
+const { title, description, h1, lead, breadcrumbs, faqs, related, relatedGuides = [] } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} breadcrumbs={breadcrumbs}>
+  <div class="container-page py-6 sm:py-8">
+    <header class="max-w-3xl">
+      <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">{h1}</h1>
+      <p class="mt-3 text-lg text-slate-700 dark:text-slate-300">{lead}</p>
+    </header>
+
+    <section aria-label="Calculator" class="mt-6">
+      <noscript>
+        <p class="alert-warning mb-4">
+          This calculator needs JavaScript to update results. The instructions and examples below work without it.
+        </p>
+      </noscript>
+      <slot />
+    </section>
+  </div>
+
+  <AdSlot position="below-intro" />
+
+  <div class="container-page">
+    <article class="prose-content">
+      <slot name="how-to" />
+      <slot name="examples" />
+    </article>
+  </div>
+
+  <AdSlot position="between-sections" />
+
+  <div class="container-page">
+    <div class="prose-content">
+      <slot name="details" />
+    </div>
+    <FAQ items={faqs} />
+    <RelatedTools hrefs={related} guides={relatedGuides} />
+  </div>
+
+  <AdSlot position="end-of-content" />
+</BaseLayout>

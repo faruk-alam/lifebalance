@@ -1,0 +1,362 @@
+---
+import ClockToggle from '../ClockToggle.astro';
+
+export type SleepMode = 'bedtime' | 'wake' | 'duration' | 'compare';
+
+interface Props {
+  modes?: SleepMode[];
+}
+
+const { modes = ['bedtime', 'wake', 'duration', 'compare'] } = Astro.props;
+const labels: Record<SleepMode, string> = {
+  bedtime: 'When should I go to bed?',
+  wake: 'When should I wake up?',
+  duration: 'How long did I sleep?',
+  compare: 'Weekdays vs weekends',
+};
+const tabs = modes.length > 1;
+---
+
+<div data-sleep class="card">
+  {
+    tabs && (
+      <div role="tablist" aria-label="Sleep calculator mode" class="-mx-1 mb-5 flex flex-wrap gap-1" data-no-print>
+        {modes.map((m, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`sleep-tab-${m}`}
+            aria-controls={`sleep-panel-${m}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+            class="tab"
+            data-tab={m}
+          >
+            {labels[m]}
+          </button>
+        ))}
+      </div>
+    )
+  }
+
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-no-print>
+    <div>
+      <label class="field-label" for="sleep-buffer">Time to fall asleep (minutes)</label>
+      <input id="sleep-buffer" data-in="buffer" class="input" type="number" inputmode="numeric" min="0" max="120" step="1" value="15" aria-describedby="sleep-buffer-help" />
+      <p id="sleep-buffer-help" class="mt-1 text-xs text-slate-600 dark:text-slate-400">Estimate from your own experience; 10–20 minutes is a common planning value.</p>
+    </div>
+    <div data-target-fields>
+      <span class="field-label" id="sleep-target-label">Target sleep</span>
+      <div class="flex gap-2" role="group" aria-labelledby="sleep-target-label">
+        <label class="sr-only" for="sleep-target-h">Target sleep hours</label>
+        <input id="sleep-target-h" data-in="target-h" class="input" type="number" inputmode="numeric" min="0" max="16" step="1" value="8" />
+        <span class="self-center text-sm">h</span>
+        <label class="sr-only" for="sleep-target-m">Target sleep minutes</label>
+        <input id="sleep-target-m" data-in="target-m" class="input" type="number" inputmode="numeric" min="0" max="59" step="5" value="0" />
+        <span class="self-center text-sm">min</span>
+      </div>
+    </div>
+    <div class="lg:col-span-2 lg:justify-self-end">
+      <span class="field-label">Show times as</span>
+      <ClockToggle />
+    </div>
+  </div>
+  <p data-out="common-error" class="alert-error mt-3" hidden></p>
+
+  {
+    modes.includes('bedtime') && (
+      <section id="sleep-panel-bedtime" data-panel="bedtime" role={tabs ? 'tabpanel' : undefined} aria-labelledby={tabs ? 'sleep-tab-bedtime' : 'sleep-h-bedtime'} class="mt-6">
+        <h2 id="sleep-h-bedtime" class={tabs ? 'sr-only' : 'text-xl font-bold'}>{labels.bedtime}</h2>
+        <div class="mt-3 max-w-xs">
+          <label class="field-label" for="sleep-wake">I need to wake up at</label>
+          <input id="sleep-wake" data-in="wake" class="input" type="time" value="07:00" required />
+        </div>
+        <div data-out="bedtime" class="mt-4 min-h-48" aria-live="polite" />
+      </section>
+    )
+  }
+  {
+    modes.includes('wake') && (
+      <section id="sleep-panel-wake" data-panel="wake" role={tabs ? 'tabpanel' : undefined} aria-labelledby={tabs ? 'sleep-tab-wake' : 'sleep-h-wake'} class="mt-6" hidden={tabs && modes[0] !== 'wake'}>
+        <h2 id="sleep-h-wake" class={tabs ? 'sr-only' : 'text-xl font-bold'}>{labels.wake}</h2>
+        <div class="mt-3 max-w-xs">
+          <label class="field-label" for="sleep-bed">I plan to go to bed at</label>
+          <input id="sleep-bed" data-in="bed" class="input" type="time" value="23:00" required />
+        </div>
+        <div data-out="wake" class="mt-4 min-h-48" aria-live="polite" />
+      </section>
+    )
+  }
+  {
+    modes.includes('duration') && (
+      <section id="sleep-panel-duration" data-panel="duration" role={tabs ? 'tabpanel' : undefined} aria-labelledby={tabs ? 'sleep-tab-duration' : 'sleep-h-duration'} class="mt-6" hidden={tabs && modes[0] !== 'duration'}>
+        <h2 id="sleep-h-duration" class={tabs ? 'sr-only' : 'text-xl font-bold'}>{labels.duration}</h2>
+        <div class="mt-3 grid max-w-md gap-4 sm:grid-cols-2">
+          <div>
+            <label class="field-label" for="sleep-d-bed">I went to bed at</label>
+            <input id="sleep-d-bed" data-in="d-bed" class="input" type="time" value="23:15" required />
+          </div>
+          <div>
+            <label class="field-label" for="sleep-d-wake">I got up at</label>
+            <input id="sleep-d-wake" data-in="d-wake" class="input" type="time" value="06:45" required />
+          </div>
+        </div>
+        <div data-out="duration" class="mt-4 min-h-48" aria-live="polite" />
+      </section>
+    )
+  }
+  {
+    modes.includes('compare') && (
+      <section id="sleep-panel-compare" data-panel="compare" role={tabs ? 'tabpanel' : undefined} aria-labelledby={tabs ? 'sleep-tab-compare' : 'sleep-h-compare'} class="mt-6" hidden={tabs && modes[0] !== 'compare'}>
+        <h2 id="sleep-h-compare" class={tabs ? 'sr-only' : 'text-xl font-bold'}>{labels.compare}</h2>
+        <div class="mt-3 grid gap-4 sm:grid-cols-2">
+          <fieldset class="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+            <legend class="px-1 text-sm font-semibold">Weekdays (5 nights)</legend>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="field-label" for="sleep-wd-bed">Bedtime</label>
+                <input id="sleep-wd-bed" data-in="wd-bed" class="input" type="time" value="23:00" required />
+              </div>
+              <div>
+                <label class="field-label" for="sleep-wd-wake">Wake time</label>
+                <input id="sleep-wd-wake" data-in="wd-wake" class="input" type="time" value="06:30" required />
+              </div>
+            </div>
+          </fieldset>
+          <fieldset class="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+            <legend class="px-1 text-sm font-semibold">Weekends (2 nights)</legend>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="field-label" for="sleep-we-bed">Bedtime</label>
+                <input id="sleep-we-bed" data-in="we-bed" class="input" type="time" value="00:30" required />
+              </div>
+              <div>
+                <label class="field-label" for="sleep-we-wake">Wake time</label>
+                <input id="sleep-we-wake" data-in="we-wake" class="input" type="time" value="09:00" required />
+              </div>
+            </div>
+          </fieldset>
+        </div>
+        <div data-out="compare" class="mt-4 min-h-48" aria-live="polite" />
+      </section>
+    )
+  }
+
+  <p class="mt-6 text-xs text-slate-600 dark:text-slate-400">
+    Results are planning estimates, not medical advice. If you regularly have trouble sleeping or feel very tired during the day, talk to a doctor.
+  </p>
+</div>
+
+<script>
+  import {
+    approximateCycleOptions,
+    bedtimeForWakeTime,
+    compareWeekdayWeekend,
+    sleepDuration,
+    wakeTimeForBedtime,
+    type SleepPlan,
+  } from '../../utils/sleep';
+  import { formatDuration, MINUTES_PER_HOUR, parseTimeOfDay } from '../../utils/time';
+  import { parseNumberInput, validateHoursMinutes, validateMinutesValue } from '../../utils/validation';
+  import { track } from '../../utils/analytics';
+  import { $, h, onFirstInteraction, scheduler } from '../../scripts/dom';
+  import { formatClock, onClockChange } from '../../scripts/clock';
+
+  const root = $(document, '[data-sleep]');
+  const input = (name: string) => root.querySelector<HTMLInputElement>(`[data-in="${name}"]`);
+  const time = (name: string) => {
+    const el = input(name);
+    const value = el ? parseTimeOfDay(el.value) : null;
+    el?.toggleAttribute('aria-invalid', value === null);
+    return value;
+  };
+
+  const stat = (label: string, value: string, highlight = false) =>
+    h('div', { class: highlight ? 'stat ring-2 ring-brand-600 dark:ring-brand-200' : 'stat' }, h('dt', { class: 'stat-label', text: label }), h('dd', { class: 'stat-value', text: value }));
+
+  const planStats = (plan: SleepPlan, highlight: 'bedtime' | 'wake' | 'sleep') =>
+    h(
+      'dl',
+      { class: 'grid grid-cols-2 gap-3 sm:grid-cols-4' },
+      stat('Go to bed', formatClock(plan.bedtime), highlight === 'bedtime'),
+      stat('Estimated sleep onset', formatClock(plan.sleepOnset)),
+      stat('Wake up', formatClock(plan.wakeTime), highlight === 'wake'),
+      stat('Time in bed', formatDuration(plan.timeInBedMinutes)),
+      stat('Estimated sleep', formatDuration(plan.sleepMinutes), highlight === 'sleep'),
+    );
+
+  const cycleList = (anchor: number, direction: 'bedtimes-for-wake' | 'wake-times-for-bed', buffer: number) =>
+    h(
+      'details',
+      { class: 'mt-4 rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-700' },
+      h('summary', { class: 'cursor-pointer font-semibold', text: 'Optional: times based on approximate 90-minute cycles' }),
+      h(
+        'p',
+        { class: 'mt-2 text-slate-600 dark:text-slate-400', text: 'Sleep cycles are often described as about 90 minutes, but real cycles vary from person to person and through the night. Treat these as rough alternatives, not precise targets.' },
+      ),
+      h(
+        'ul',
+        { class: 'mt-2 space-y-1' },
+        ...approximateCycleOptions(anchor, direction, buffer).map((o) =>
+          h('li', { class: 'tabular-nums', text: `${formatClock(o.time)} — about ${o.cycles} cycles (${formatDuration(o.sleepMinutes)} of sleep)` }),
+        ),
+      ),
+    );
+
+  function readCommon(): { buffer: number; target: number } | null {
+    const bufferRaw = parseNumberInput(input('buffer')!.value);
+    const th = parseNumberInput(input('target-h')!.value);
+    const tm = parseNumberInput(input('target-m')!.value);
+    const errors = [
+      ...validateMinutesValue(bufferRaw, 'Time to fall asleep', { max: 120 }).errors,
+      ...validateHoursMinutes(th, tm, { maxTotalMinutes: 16 * 60 }).errors.map((e) => `Target sleep: ${e}`),
+    ];
+    input('buffer')!.toggleAttribute('aria-invalid', !validateMinutesValue(bufferRaw, '', { max: 120 }).valid);
+    const errEl = $(root, '[data-out="common-error"]');
+    errEl.hidden = errors.length === 0;
+    errEl.textContent = errors.join(' ');
+    if (errors.length > 0) return null;
+    return { buffer: bufferRaw!, target: th! * MINUTES_PER_HOUR + tm! };
+  }
+
+  const invalid = (msg: string) => h('p', { class: 'alert-error', text: msg });
+
+  const update = scheduler(() => {
+    const common = readCommon();
+    const out = (name: string) => root.querySelector(`[data-out="${name}"]`);
+
+    const bedOut = out('bedtime');
+    if (bedOut) {
+      const wake = time('wake');
+      if (!common || wake === null) bedOut.replaceChildren(invalid('Enter a valid wake-up time and target sleep.'));
+      else {
+        const plan = bedtimeForWakeTime(wake, common.target, common.buffer);
+        bedOut.replaceChildren(
+          h('p', { class: 'text-lg', text: `Go to bed at ${formatClock(plan.bedtime)} to get about ${formatDuration(plan.sleepMinutes)} of sleep before ${formatClock(wake)}.` }),
+          h('div', { class: 'mt-3' }, planStats(plan, 'bedtime')),
+          cycleList(wake, 'bedtimes-for-wake', common.buffer),
+        );
+      }
+    }
+
+    const wakeOut = out('wake');
+    if (wakeOut) {
+      const bed = time('bed');
+      if (!common || bed === null) wakeOut.replaceChildren(invalid('Enter a valid bedtime and target sleep.'));
+      else {
+        const plan = wakeTimeForBedtime(bed, common.target, common.buffer);
+        wakeOut.replaceChildren(
+          h('p', { class: 'text-lg', text: `Set your alarm for ${formatClock(plan.wakeTime)} to get about ${formatDuration(plan.sleepMinutes)} of sleep.` }),
+          h('div', { class: 'mt-3' }, planStats(plan, 'wake')),
+          cycleList(bed, 'wake-times-for-bed', common.buffer),
+        );
+      }
+    }
+
+    const durOut = out('duration');
+    if (durOut) {
+      const bed = time('d-bed');
+      const wake = time('d-wake');
+      if (!common || bed === null || wake === null) durOut.replaceChildren(invalid('Enter a valid bedtime and wake-up time.'));
+      else if (bed === wake) durOut.replaceChildren(invalid('Bedtime and wake-up time are the same. Enter different times.'));
+      else {
+        const plan = sleepDuration(bed, wake, common.buffer);
+        const nodes: Node[] = [
+          h('p', { class: 'text-lg', text: `You were in bed for ${formatDuration(plan.timeInBedMinutes)} and slept for an estimated ${formatDuration(plan.sleepMinutes)}.` }),
+          h('div', { class: 'mt-3' }, planStats(plan, 'sleep')),
+        ];
+        if (common.buffer >= plan.timeInBedMinutes) nodes.push(h('p', { class: 'alert-warning mt-3', text: 'Your time to fall asleep is as long as your time in bed, so estimated sleep is 0.' }));
+        if (plan.timeInBedMinutes > 16 * 60) nodes.push(h('p', { class: 'alert-warning mt-3', text: 'That is more than 16 hours in bed. Check that the times are correct (AM/PM).' }));
+        if (common.target > 0) {
+          const diff = plan.sleepMinutes - common.target;
+          nodes.push(
+            h('p', {
+              class: 'mt-3 text-sm',
+              text: diff === 0 ? 'That matches your target sleep exactly.' : `That is ${formatDuration(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} than your ${formatDuration(common.target)} target.`,
+            }),
+          );
+        }
+        durOut.replaceChildren(...nodes);
+      }
+    }
+
+    const cmpOut = out('compare');
+    if (cmpOut) {
+      const wdBed = time('wd-bed');
+      const wdWake = time('wd-wake');
+      const weBed = time('we-bed');
+      const weWake = time('we-wake');
+      if (!common || wdBed === null || wdWake === null || weBed === null || weWake === null) cmpOut.replaceChildren(invalid('Enter valid bedtimes and wake-up times for both weekdays and weekends.'));
+      else {
+        const c = compareWeekdayWeekend({ bedtime: wdBed, wakeTime: wdWake }, { bedtime: weBed, wakeTime: weWake }, common.buffer);
+        const shift = c.midpointShiftMinutes;
+        const row = (label: string, a: string, b: string) => h('tr', {}, h('th', { scope: 'row', class: 'py-2 pr-3 text-left font-medium', text: label }), h('td', { class: 'py-2 pr-3 tabular-nums', text: a }), h('td', { class: 'py-2 tabular-nums', text: b }));
+        cmpOut.replaceChildren(
+          h(
+            'div',
+            { class: 'overflow-x-auto' },
+            h(
+              'table',
+              { class: 'w-full text-sm' },
+              h('caption', { class: 'sr-only', text: 'Weekday and weekend sleep comparison' }),
+              h('thead', {}, h('tr', { class: 'border-b border-slate-200 text-left dark:border-slate-700' }, h('td', {}), h('th', { scope: 'col', class: 'py-2 pr-3', text: 'Weekdays' }), h('th', { scope: 'col', class: 'py-2', text: 'Weekends' }))),
+              h(
+                'tbody',
+                {},
+                row('Time in bed', formatDuration(c.weekday.timeInBedMinutes), formatDuration(c.weekend.timeInBedMinutes)),
+                row('Estimated sleep', formatDuration(c.weekday.sleepMinutes), formatDuration(c.weekend.sleepMinutes)),
+                row('Sleep onset', formatClock(c.weekday.sleepOnset), formatClock(c.weekend.sleepOnset)),
+              ),
+            ),
+          ),
+          h(
+            'dl',
+            { class: 'mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4' },
+            stat('Weekly sleep', formatDuration(c.weeklySleepMinutes)),
+            stat('Nightly average', formatDuration(c.weeklyAverageSleepMinutes), true),
+            stat('Weekend difference', `${c.sleepDifferenceMinutes >= 0 ? '+' : '−'}${formatDuration(Math.abs(c.sleepDifferenceMinutes))}`),
+            stat('Sleep timing shift', shift === 0 ? 'None' : `${formatDuration(Math.abs(shift))} ${shift > 0 ? 'later' : 'earlier'}`),
+          ),
+          h('p', {
+            class: 'mt-3 text-sm text-slate-600 dark:text-slate-400',
+            text: 'The timing shift compares the middle of your estimated sleep on weekdays and weekends. A large shift means your body clock has to adjust every Monday, which many people find tiring.',
+          }),
+        );
+      }
+    }
+  });
+
+  root.addEventListener('input', update);
+  onClockChange(update);
+
+  // Tabs (WAI-ARIA tabs pattern with automatic activation).
+  const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+  const targetFields = root.querySelector<HTMLElement>('[data-target-fields]');
+  function activate(tab: HTMLButtonElement, focus = false) {
+    for (const t of tabs) {
+      const selected = t === tab;
+      t.setAttribute('aria-selected', String(selected));
+      t.tabIndex = selected ? 0 : -1;
+      const panel = root.querySelector<HTMLElement>(`#${t.getAttribute('aria-controls')}`);
+      if (panel) panel.hidden = !selected;
+    }
+    if (targetFields) targetFields.hidden = tab.dataset.tab === 'compare';
+    if (focus) tab.focus();
+    history.replaceState(null, '', `#${tab.dataset.tab}`);
+  }
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => activate(tab));
+    tab.addEventListener('keydown', (e) => {
+      const keys: Record<string, number> = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
+      if (!(e.key in keys)) return;
+      e.preventDefault();
+      activate(tabs[(keys[e.key]! + tabs.length) % tabs.length]!, true);
+    });
+  });
+  const fromHash = tabs.find((t) => `#${t.dataset.tab}` === location.hash);
+  if (fromHash) activate(fromHash);
+  else if (targetFields && !tabs.length && !root.querySelector('[data-panel]:not([data-panel="compare"])')) targetFields.hidden = true;
+
+  onFirstInteraction(root, () => track('calculator_used', { calculator: 'sleep' }));
+  update();
+</script>

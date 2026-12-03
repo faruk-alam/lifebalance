@@ -1,0 +1,64 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+import FrequencyCalculator from '../components/calculators/FrequencyCalculator.astro';
+import ExerciseSources from '../components/ExerciseSources.astro';
+import { DEFAULT_EXERCISE } from '../data/defaults';
+
+const faqs = [
+  {
+    question: 'Does walking count as exercise?',
+    answer:
+      'Brisk walking is a commonly cited example of moderate-intensity activity. Add it as its own activity so you can see how much it contributes to your week.',
+  },
+  {
+    question: 'Should I include warm-up and stretching?',
+    answer: 'Yes, if you want to know the total time you set aside. Keeping them as separate activities shows how your time is split.',
+  },
+  {
+    question: 'What is the difference between this and the weekly exercise planner?',
+    answer:
+      'This calculator totals exercise time by activity type. The weekly exercise planner works day by day and separates moderate from vigorous intensity to compare your plan with WHO guidelines.',
+  },
+];
+---
+
+<CalculatorLayout
+  title="Exercise Time Calculator – Daily & Weekly Workout Time"
+  description="Exercise time calculator: total walking, running, strength training, cardio and stretching per day and week, and compare your plan with a 150-minute weekly reference."
+  h1="Exercise Time Calculator"
+  lead="Add up the time you spend walking, running, strength training, doing cardio and stretching to see your daily and weekly exercise totals."
+  breadcrumbs={[{ label: 'Exercise Time Calculator', href: '/exercise-time-calculator/' }]}
+  faqs={faqs}
+  related={['/weekly-exercise-calculator/', '/24-hour-calculator/', '/daily-schedule-planner/', '/sleep-calculator/', '/personal-time-calculator/', '/working-hours-calculator/']}
+  relatedGuides={[
+    { href: '/guides/how-to-calculate-weekly-exercise-time/', label: 'How to calculate weekly exercise time' },
+    { href: '/guides/how-to-balance-work-sleep-and-exercise/', label: 'How to balance work, sleep and exercise' },
+  ]}
+>
+  <FrequencyCalculator id="exercise" title="Your exercise activities" defaults={DEFAULT_EXERCISE} target={{ minutes: 150, label: 'Toward 150 min/week reference' }} />
+
+  <Fragment slot="how-to">
+    <h2>How to use the exercise time calculator</h2>
+    <ol>
+      <li>For each activity, enter the minutes per session and the number of sessions per week.</li>
+      <li>Add your own activities — swimming, cycling, yoga, sport, active commuting.</li>
+      <li>Check the weekly total, daily average and which activities take the most time.</li>
+    </ol>
+    <p>
+      The progress bar compares <em>all</em> listed time with 150 minutes per week. Because it does not separate intensity, use the
+      <a href="/weekly-exercise-calculator/">weekly exercise planner</a> for a closer comparison with the WHO guideline.
+    </p>
+  </Fragment>
+
+  <Fragment slot="examples">
+    <h2>Example</h2>
+    <p>
+      Walking 30 minutes 5 times a week (2 h 30 min), strength training 40 minutes twice a week (1 h 20 min) and stretching 10 minutes 3 times a week
+      (30 min) add up to <strong>4 h 20 min per week</strong> — an average of about 37 minutes a day.
+    </p>
+  </Fragment>
+
+  <Fragment slot="details">
+    <ExerciseSources />
+  </Fragment>
+</CalculatorLayout>

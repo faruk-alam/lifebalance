@@ -1,0 +1,42 @@
+---
+import { ADS, type AdPosition } from '../data/site';
+
+interface Props {
+  position: AdPosition;
+}
+
+const { position } = Astro.props;
+const slotId = ADS.slots[position];
+const live = ADS.enabled && ADS.client !== '' && slotId !== '';
+const showOutline = !live && import.meta.env.DEV && ADS.showOutlinesInDev;
+---
+
+{
+  live && (
+    <aside data-ad-slot={position} aria-label="Advertisement" class="container-page my-10" data-no-print>
+      <p class="mb-1 text-center text-xs text-slate-500 dark:text-slate-400">Advertisement</p>
+      {/* min-height reserves space to prevent layout shift (CLS) when the ad loads. */}
+      <div class="min-h-[280px]">
+        <ins
+          class="adsbygoogle block"
+          data-ad-client={ADS.client}
+          data-ad-slot={slotId}
+          data-ad-format="auto"
+          data-full-width-responsive="true"
+        />
+      </div>
+      <script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </aside>
+  )
+}
+{
+  showOutline && (
+    <div
+      data-ad-slot={position}
+      class="container-page my-10 flex min-h-24 items-center justify-center rounded-xl border-2 border-dashed border-slate-300 text-xs text-slate-500 dark:border-slate-700"
+      aria-hidden="true"
+    >
+      Ad position “{position}” (disabled — visible in dev only)
+    </div>
+  )
+}

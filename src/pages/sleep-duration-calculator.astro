@@ -1,0 +1,64 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+import SleepCalculator from '../components/calculators/SleepCalculator.astro';
+import SleepSources from '../components/SleepSources.astro';
+
+const faqs = [
+  {
+    question: 'How do I calculate how many hours I slept?',
+    answer:
+      'Subtract your bedtime from your wake-up time (adding 24 hours if you went to bed before midnight), then subtract the time it took to fall asleep. The calculator does this for you.',
+  },
+  {
+    question: 'Why is my estimated sleep lower than my time in bed?',
+    answer:
+      'Because it takes time to fall asleep. The calculator subtracts your fall-asleep estimate. It cannot detect times you were awake during the night, so real sleep may be slightly lower still.',
+  },
+  {
+    question: 'Is this the same as a sleep tracker?',
+    answer:
+      'No. Sleep trackers estimate sleep from movement or heart rate. This calculator uses only the times you enter, which makes it transparent but approximate.',
+  },
+];
+---
+
+<CalculatorLayout
+  title="Sleep Duration Calculator – How Many Hours Did I Sleep?"
+  description="Sleep duration calculator: enter bedtime and wake-up time to see time in bed and estimated sleep after subtracting the time it takes to fall asleep."
+  h1="Sleep Duration Calculator"
+  lead="Find out how long you slept. Enter when you went to bed and when you got up to see your time in bed and an estimate of actual sleep."
+  breadcrumbs={[
+    { label: 'Sleep Calculator', href: '/sleep-calculator/' },
+    { label: 'Sleep Duration Calculator', href: '/sleep-duration-calculator/' },
+  ]}
+  faqs={faqs}
+  related={['/bedtime-calculator/', '/wake-up-calculator/', '/sleep-calculator/', '/24-hour-calculator/', '/daily-schedule-planner/', '/personal-time-calculator/']}
+>
+  <SleepCalculator modes={['duration']} />
+
+  <Fragment slot="how-to">
+    <h2>How to calculate sleep duration</h2>
+    <ol>
+      <li>Enter the time you went to bed and the time you got up.</li>
+      <li>Enter how long it took you to fall asleep.</li>
+      <li>Optionally set a target to compare your night with it.</li>
+    </ol>
+    <p>
+      <strong>Time in bed</strong> = wake-up time − bedtime. <strong>Estimated sleep</strong> = time in bed − time to fall asleep. If the wake-up time is
+      earlier on the clock than the bedtime, the calculator assumes you slept past midnight.
+    </p>
+  </Fragment>
+
+  <Fragment slot="examples">
+    <h2>Examples</h2>
+    <ul>
+      <li>Bed 22:30, up 06:00, 10 minutes to fall asleep: 7 h 30 min in bed, <strong>7 h 20 min</strong> estimated sleep.</li>
+      <li>Bed 00:45, up 07:15, 25 minutes to fall asleep: 6 h 30 min in bed, <strong>6 h 5 min</strong> estimated sleep.</li>
+      <li>Bed 23:00, up 09:30, 15 minutes to fall asleep: 10 h 30 min in bed, <strong>10 h 15 min</strong> estimated sleep.</li>
+    </ul>
+  </Fragment>
+
+  <Fragment slot="details">
+    <SleepSources />
+  </Fragment>
+</CalculatorLayout>

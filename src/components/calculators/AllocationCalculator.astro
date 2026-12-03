@@ -1,0 +1,391 @@
+---
+import AllocationRow from './AllocationRow.astro';
+import { DEFAULT_ALLOCATION } from '../../data/defaults';
+import { calculateAllocation } from '../../utils/allocation';
+import { formatDuration, fromMinutes } from '../../utils/time';
+
+const initial = calculateAllocation(DEFAULT_ALLOCATION.map((a, i) => ({ ...a, id: String(i) })));
+---
+
+<div data-allocation class="grid gap-6 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
+  <div class="card">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-xl font-bold">Your activities</h2>
+      <p class="text-sm text-slate-600 dark:text-slate-400">Enter the time you spend on each activity in a typical day.</p>
+    </div>
+
+    <div
+      class="mt-4 hidden grid-cols-[minmax(0,2fr)_minmax(0,1.6fr)_4rem_4rem_3.25rem_2.75rem] gap-x-2 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wide text-slate-600 uppercase sm:grid dark:border-slate-800 dark:text-slate-400"
+      aria-hidden="true"
+    >
+      <span>Activity</span><span>Category</span><span>Hours</span><span>Min</span><span class="text-center">% day</span><span></span>
+    </div>
+
+    <ul data-list aria-label="Activities">
+      {
+        initial.items.map((item, i) => {
+          const { hours, minutes } = fromMinutes(item.minutes);
+          return (
+            <AllocationRow
+              uid={`alloc-${i}`}
+              name={item.name}
+              category={item.category}
+              hours={hours}
+              minutes={minutes}
+              percent={`${item.percentOfDay}%`}
+            />
+          );
+        })
+      }
+    </ul>
+    <template data-row-template><AllocationRow uid="tpl" /></template>
+
+    <div class="mt-4 flex flex-wrap gap-2" data-no-print>
+      <button type="button" class="btn-primary" data-action="add">+ Add activity</button>
+      <button type="button" class="btn-secondary" data-action="undo" disabled>Undo</button>
+      <button type="button" class="btn-secondary" data-action="export">Export CSV</button>
+      <button type="button" class="btn-secondary" data-action="print">Print</button>
+      <button type="button" class="btn-danger" data-action="reset">Restore defaults</button>
+    </div>
+    <p class="mt-3 text-xs text-slate-600 dark:text-slate-400" data-no-print>
+      Your changes are saved automatically in this browser, so they are still here next time. Nothing is uploaded.
+    </p>
+    <p data-status role="status" aria-live="polite" class="mt-1 min-h-5 text-sm text-slate-600 dark:text-slate-400"></p>
+  </div>
+
+  <aside class="card lg:sticky lg:top-20 lg:self-start" aria-labelledby="alloc-summary-heading">
+    <h2 id="alloc-summary-heading" class="text-xl font-bold">Your 24 hours</h2>
+    <dl class="mt-4 grid grid-cols-2 gap-3">
+      <div class="stat">
+        <dt class="stat-label">Allocated</dt>
+        <dd class="stat-value" data-out="total">{formatDuration(initial.totalMinutes)}</dd>
+      </div>
+      <div class="stat">
+        <dt class="stat-label" data-out="remaining-label">Unallocated</dt>
+        <dd class="stat-value" data-out="remaining">{formatDuration(initial.remainingMinutes)}</dd>
+      </div>
+    </dl>
+
+    <div data-out="status" class="alert-info mt-4" role="status" aria-live="polite">
+      {formatDuration(initial.remainingMinutes)} of your day is not yet allocated.
+    </div>
+    <p data-out="invalid" class="alert-error mt-3" hidden></p>
+
+    <div class="relative mx-auto mt-5 aspect-square w-full max-w-64">
+      <canvas data-chart role="img" aria-label="Doughnut chart of how your 24 hours are allocated. The same data is listed below."
+      ></canvas>
+      <p data-chart-overlay class="absolute inset-0 hidden items-center justify-center p-6 text-center text-sm font-medium">
+        Chart hidden: your activities add up to more than 24 hours.
+      </p>
+    </div>
+
+    <h3 class="mt-5 text-sm font-semibold">By category</h3>
+    <ul data-out="categories" class="mt-2 space-y-1 text-sm"></ul>
+
+    <p class="mt-5 text-xs text-slate-600 dark:text-slate-400">
+      Unallocated time is normal: it usually covers short meals, personal needs, transitions between tasks and the unexpected.
+    </p>
+  </aside>
+</div>
+
+<script>
+  import { CATEGORIES, isCategoryId, type CategoryId } from '../../data/categories';
+  import { DEFAULT_ALLOCATION } from '../../data/defaults';
+  import { calculateAllocation, type AllocationActivity } from '../../utils/allocation';
+  import { formatDuration, MINUTES_PER_HOUR } from '../../utils/time';
+  import { parseNumberInput, sanitizeText, validateActivityName, validateHoursMinutes } from '../../utils/validation';
+  import { browserStore, createId } from '../../utils/storage';
+  import { downloadFile, toCsv } from '../../utils/export';
+  import { track } from '../../utils/analytics';
+  import { $, debounce, dismissToast, flash, onFirstInteraction, scheduler, toast } from '../../scripts/dom';
+  import { LazyDoughnut } from '../../scripts/chart';
+
+  interface Row {
+    id: string;
+    name: string;
+    category: CategoryId;
+    hours: string;
+    minutes: string;
+  }
+
+  const STORAGE_KEY = 'allocation';
+  const store = browserStore();
+
+  const isRowArray = (value: unknown): value is Row[] =>
+    Array.isArray(value) &&
+    value.every(
+      (r) =>
+        r &&
+        typeof r === 'object' &&
+        typeof r.id === 'string' &&
+        typeof r.name === 'string' &&
+        isCategoryId(r.category) &&
+        typeof r.hours === 'string' &&
+        typeof r.minutes === 'string',
+    );
+
+  const defaults = (): Row[] =>
+    DEFAULT_ALLOCATION.map((a) => ({
+      id: createId(),
+      name: a.name,
+      category: a.category,
+      hours: String(Math.floor(a.minutes / MINUTES_PER_HOUR)),
+      minutes: String(a.minutes % MINUTES_PER_HOUR),
+    }));
+
+  const root = $(document, '[data-allocation]');
+  const list = $<HTMLUListElement>(root, '[data-list]');
+  const template = $<HTMLTemplateElement>(root, '[data-row-template]');
+  const status = root.querySelector('[data-status]');
+  const undoBtn = $<HTMLButtonElement>(root, '[data-action="undo"]');
+  const chart = new LazyDoughnut($<HTMLCanvasElement>(root, '[data-chart]'));
+
+  const saved = store.get<Row[] | null>(STORAGE_KEY, null, (v): v is Row[] | null => v === null || isRowArray(v));
+  let rows: Row[] = saved ?? defaults();
+  let undoState: Row[] | null = null;
+
+  // Nothing is stored until the visitor changes something; after that every change is kept.
+  let saveTracked = false;
+  const persist = debounce(() => {
+    if (!store.set(STORAGE_KEY, rows) || saveTracked) return;
+    saveTracked = true;
+    track('schedule_saved', { calculator: 'allocation' });
+  }, 400);
+
+  function changed(): void {
+    persist();
+    update();
+  }
+
+  function checkpoint(label: string): void {
+    undoState = structuredClone(rows);
+    undoBtn.disabled = false;
+    undoBtn.setAttribute('aria-label', `Undo ${label}`);
+  }
+
+  /** Typing after a structural change makes the checkpoint stale, so undo is withdrawn rather than discarding the typing. */
+  function clearUndo(): void {
+    if (!undoState) return;
+    undoState = null;
+    undoBtn.disabled = true;
+    undoBtn.removeAttribute('aria-label');
+    dismissToast();
+  }
+
+  function undo(): void {
+    if (!undoState) return;
+    rows = undoState;
+    clearUndo();
+    renderList();
+    changed();
+    toast('Change undone.');
+  }
+  const undoAction = { label: 'Undo', run: undo };
+
+  function rowError(row: Row): string[] {
+    const errors = [...validateActivityName(row.name).errors];
+    errors.push(...validateHoursMinutes(parseNumberInput(row.hours), parseNumberInput(row.minutes)).errors);
+    return errors;
+  }
+
+  function rowMinutes(row: Row): number {
+    return (parseNumberInput(row.hours) ?? 0) * MINUTES_PER_HOUR + (parseNumberInput(row.minutes) ?? 0);
+  }
+
+  function buildRow(row: Row, index: number): HTMLLIElement {
+    const li = template.content.firstElementChild!.cloneNode(true) as HTMLLIElement;
+    const uid = `alloc-${row.id}`;
+    li.dataset.id = row.id;
+    for (const field of ['name', 'category', 'hours', 'minutes'] as const) {
+      const input = li.querySelector<HTMLInputElement | HTMLSelectElement>(`[data-field="${field}"]`)!;
+      input.id = `${uid}-${field}`;
+      input.value = row[field];
+      li.querySelector<HTMLLabelElement>(`[data-for="${field}"]`)!.htmlFor = input.id;
+      if (field !== 'name') input.setAttribute('aria-describedby', `${uid}-name`);
+    }
+    li.querySelector('[data-error]')!.id = `${uid}-error`;
+    li.querySelector('[data-action="remove"]')!.setAttribute('aria-label', `Remove ${row.name || `activity ${index + 1}`}`);
+    return li;
+  }
+
+  function renderList(): void {
+    list.replaceChildren(...rows.map(buildRow));
+    update();
+  }
+
+  const update = scheduler(() => {
+    const valid: AllocationActivity[] = [];
+    let invalidCount = 0;
+
+    for (const row of rows) {
+      const li = list.querySelector<HTMLLIElement>(`[data-id="${CSS.escape(row.id)}"]`);
+      const errors = rowError(row);
+      if (li) {
+        const errorEl = li.querySelector<HTMLElement>('[data-error]')!;
+        errorEl.hidden = errors.length === 0;
+        errorEl.textContent = errors.join(' ');
+        for (const field of ['name', 'hours', 'minutes']) {
+          const input = li.querySelector(`[data-field="${field}"]`)!;
+          const fieldHasError =
+            (field === 'name' && !validateActivityName(row.name).valid) ||
+            (field !== 'name' && errors.some((e) => !e.startsWith('Activity')));
+          input.toggleAttribute('aria-invalid', fieldHasError);
+          if (fieldHasError) input.setAttribute('aria-errormessage', errorEl.id);
+          else input.removeAttribute('aria-errormessage');
+        }
+      }
+      if (errors.length > 0) invalidCount++;
+      else valid.push({ id: row.id, name: sanitizeText(row.name), category: row.category, minutes: rowMinutes(row) });
+    }
+
+    const result = calculateAllocation(valid);
+    for (const item of result.items) {
+      const li = list.querySelector(`[data-id="${CSS.escape(item.id)}"]`);
+      const out = li?.querySelector('[data-field="percent"]');
+      if (out) out.textContent = result.status === 'over' ? '—' : `${item.percentOfDay}%`;
+    }
+    for (const row of rows) {
+      if (!valid.some((v) => v.id === row.id)) {
+        const out = list.querySelector(`[data-id="${CSS.escape(row.id)}"] [data-field="percent"]`);
+        if (out) out.textContent = '—';
+      }
+    }
+
+    $(root, '[data-out="total"]').textContent = formatDuration(result.totalMinutes);
+    const remainingLabel = $(root, '[data-out="remaining-label"]');
+    const remaining = $(root, '[data-out="remaining"]');
+    const statusEl = $(root, '[data-out="status"]');
+    const overlay = $(root, '[data-chart-overlay]');
+    const canvas = $(root, '[data-chart]');
+
+    if (result.status === 'over') {
+      remainingLabel.textContent = 'Over 24 h by';
+      remaining.textContent = formatDuration(result.overMinutes);
+      remaining.className = 'stat-value text-red-700 dark:text-red-300';
+      statusEl.className = 'alert-error mt-4';
+      statusEl.textContent = `Your activities add up to ${formatDuration(result.totalMinutes)}, which is ${formatDuration(result.overMinutes)} more than a day has. Reduce some activities — percentages are hidden until the total fits in 24 hours.`;
+      overlay.classList.replace('hidden', 'flex');
+      canvas.classList.add('invisible');
+    } else {
+      remainingLabel.textContent = 'Unallocated';
+      remaining.textContent = formatDuration(result.remainingMinutes);
+      remaining.className = 'stat-value';
+      overlay.classList.replace('flex', 'hidden');
+      canvas.classList.remove('invisible');
+      if (result.status === 'exact') {
+        statusEl.className = 'alert-success mt-4';
+        statusEl.textContent = 'All 24 hours are allocated.';
+      } else {
+        statusEl.className = 'alert-info mt-4';
+        statusEl.textContent = `${formatDuration(result.remainingMinutes)} (${result.unallocatedPercent}%) of your day is not yet allocated.`;
+      }
+      const slices = Object.entries(result.byCategory)
+        .filter(([, m]) => m > 0)
+        .map(([cat, m]) => ({ label: CATEGORIES[cat as CategoryId].label, value: m, color: CATEGORIES[cat as CategoryId].color }));
+      if (result.remainingMinutes > 0) slices.push({ label: 'Unallocated', value: result.remainingMinutes, color: '#cbd5e1' });
+      chart.update(slices);
+    }
+
+    const invalidEl = $(root, '[data-out="invalid"]');
+    invalidEl.hidden = invalidCount === 0;
+    invalidEl.textContent =
+      invalidCount === 0 ? '' : `${invalidCount} ${invalidCount === 1 ? 'entry has' : 'entries have'} an error and ${invalidCount === 1 ? 'is' : 'are'} not included in the totals.`;
+
+    const categoryList = $(root, '[data-out="categories"]');
+    categoryList.replaceChildren(
+      ...Object.entries(result.byCategory)
+        .filter(([, m]) => m > 0)
+        .sort((a, b) => b[1] - a[1])
+        .map(([cat, m]) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-2';
+          const label = document.createElement('span');
+          label.className = 'flex items-center gap-2';
+          const swatch = document.createElement('span');
+          swatch.className = 'inline-block size-3 rounded-sm';
+          swatch.style.backgroundColor = CATEGORIES[cat as CategoryId].color;
+          label.append(swatch, CATEGORIES[cat as CategoryId].label);
+          const value = document.createElement('span');
+          value.className = 'tabular-nums';
+          value.textContent =
+            result.status === 'over' ? formatDuration(m) : `${formatDuration(m)} · ${Math.round((m / 1440) * 1000) / 10}%`;
+          li.append(label, value);
+          return li;
+        }),
+    );
+  });
+
+  list.addEventListener('input', (event) => {
+    const target = event.target as HTMLInputElement | HTMLSelectElement;
+    const li = target.closest<HTMLLIElement>('[data-row]');
+    const row = rows.find((r) => r.id === li?.dataset.id);
+    const field = target.dataset.field as keyof Row | undefined;
+    if (!row || !field || field === 'id') return;
+    if (field === 'category') {
+      if (isCategoryId(target.value)) row.category = target.value;
+    } else {
+      row[field] = target.value;
+    }
+    if (field === 'name') {
+      li!.querySelector('[data-action="remove"]')!.setAttribute('aria-label', `Remove ${row.name || 'activity'}`);
+    }
+    clearUndo();
+    changed();
+  });
+
+  list.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest('[data-action="remove"]');
+    if (!button) return;
+    const li = button.closest<HTMLLIElement>('[data-row]')!;
+    const index = rows.findIndex((r) => r.id === li.dataset.id);
+    if (index === -1) return;
+    const name = rows[index]!.name || 'activity';
+    checkpoint(`removing “${name}”`);
+    rows.splice(index, 1);
+    renderList();
+    changed();
+    toast(`Removed “${name}”.`, undoAction);
+    const next = list.querySelectorAll<HTMLInputElement>('[data-field="name"]')[Math.min(index, rows.length - 1)];
+    (next ?? root.querySelector<HTMLButtonElement>('[data-action="add"]'))?.focus();
+  });
+
+  root.querySelector('[data-action="add"]')?.addEventListener('click', () => {
+    clearUndo();
+    rows.push({ id: createId(), name: 'New activity', category: 'other', hours: '0', minutes: '30' });
+    renderList();
+    changed();
+    const input = list.querySelector<HTMLInputElement>(`[data-id="${CSS.escape(rows.at(-1)!.id)}"] [data-field="name"]`);
+    input?.focus();
+    input?.select();
+  });
+
+  undoBtn.addEventListener('click', undo);
+
+  root.querySelector('[data-action="reset"]')?.addEventListener('click', () => {
+    checkpoint('restoring the defaults');
+    rows = defaults();
+    renderList();
+    // Back to the untouched example: forget the stored copy instead of storing the defaults.
+    persist.cancel();
+    store.remove(STORAGE_KEY);
+    toast('Default activities restored.', undoAction);
+  });
+
+  window.addEventListener('pagehide', () => persist.flush());
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') persist.flush();
+  });
+
+  root.querySelector('[data-action="export"]')?.addEventListener('click', () => {
+    const data = rows.map((r) => [sanitizeText(r.name), CATEGORIES[r.category].label, rowMinutes(r)]);
+    downloadFile('dailybalance-24-hours.csv', toCsv([['Activity', 'Category', 'Minutes per day'], ...data]));
+    track('export', { calculator: 'allocation', format: 'csv' });
+  });
+
+  root.querySelector('[data-action="print"]')?.addEventListener('click', () => window.print());
+
+  onFirstInteraction(root, () => track('calculator_used', { calculator: 'allocation' }));
+
+  renderList();
+  if (saved) flash(status, 'Restored your activities from your last visit.');
+</script>

@@ -1,0 +1,249 @@
+---
+import FrequencyRow from './FrequencyRow.astro';
+import type { DefaultFrequencyActivity } from '../../data/defaults';
+import { calculateFrequencyTotals } from '../../utils/weekly';
+import { formatDuration } from '../../utils/time';
+
+interface Props {
+  /** Unique key used for local storage and analytics, e.g. "household". */
+  id: string;
+  title: string;
+  defaults: DefaultFrequencyActivity[];
+  /** Optional weekly reference target shown as progress (e.g. general activity guidelines). */
+  target?: { minutes: number; label: string };
+}
+
+const { id, title, defaults, target } = Astro.props;
+const initial = calculateFrequencyTotals(defaults.map((d, i) => ({ ...d, id: String(i) })));
+const serialised = JSON.stringify({ id, defaults, target: target ?? null });
+---
+
+<div data-frequency={serialised} class="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+  <div class="card">
+    <h2 class="text-xl font-bold">{title}</h2>
+    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">For each activity, enter how long it usually takes and how many times you do it in a week.</p>
+    <div
+      class="mt-4 hidden grid-cols-[minmax(0,2fr)_7rem_7rem_minmax(0,1fr)_2.75rem] gap-x-2 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wide text-slate-600 uppercase sm:grid dark:border-slate-800 dark:text-slate-400"
+      aria-hidden="true"
+    >
+      <span>Activity</span><span>Min each</span><span>Times/week</span><span>Per week</span><span></span>
+    </div>
+    <ul data-list aria-label="Activities">
+      {
+        initial.items.map((item, i) => (
+          <FrequencyRow uid={`${id}-${i}`} name={item.name} minutesPerSession={item.minutesPerSession} sessionsPerWeek={item.sessionsPerWeek} weekly={formatDuration(item.weeklyMinutes)} />
+        ))
+      }
+    </ul>
+    <template data-row-template><FrequencyRow uid="tpl" /></template>
+    <div class="mt-4 flex flex-wrap gap-2" data-no-print>
+      <button type="button" class="btn-primary" data-action="add">+ Add activity</button>
+      <button type="button" class="btn-secondary" data-action="save">Save on this device</button>
+      <button type="button" class="btn-secondary" data-action="export">Export CSV</button>
+      <button type="button" class="btn-danger" data-action="reset">Restore defaults</button>
+    </div>
+    <p data-status role="status" aria-live="polite" class="mt-2 min-h-5 text-sm text-slate-600 dark:text-slate-400"></p>
+  </div>
+
+  <aside class="card lg:sticky lg:top-20 lg:self-start" aria-label="Totals">
+    <h2 class="text-xl font-bold">Totals</h2>
+    <dl class="mt-4 grid grid-cols-2 gap-3">
+      <div class="stat"><dt class="stat-label">Per week</dt><dd class="stat-value" data-out="weekly">{formatDuration(initial.weeklyMinutes)}</dd></div>
+      <div class="stat"><dt class="stat-label">Daily average</dt><dd class="stat-value" data-out="daily">{formatDuration(Math.round(initial.dailyAverageMinutes))}</dd></div>
+      <div class="stat col-span-2"><dt class="stat-label">Per year (52 weeks)</dt><dd class="stat-value" data-out="yearly">{formatDuration(initial.weeklyMinutes * 52)}</dd></div>
+    </dl>
+    {
+      target && (
+        <div class="mt-4" data-target>
+          <div class="flex justify-between text-sm">
+            <span>{target.label}</span>
+            <span data-out="target-text" class="tabular-nums" />
+          </div>
+          <div class="mt-1 h-3 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" aria-hidden="true">
+            <div data-out="target-bar" class="h-full rounded-full bg-brand-600" style="width:0%" />
+          </div>
+        </div>
+      )
+    }
+    <p data-out="invalid" class="alert-error mt-3" hidden></p>
+    <h3 class="mt-5 text-sm font-semibold">Breakdown</h3>
+    <ul data-out="bars" class="mt-2 space-y-2 text-sm"></ul>
+  </aside>
+</div>
+
+<script>
+  import { calculateFrequencyTotals, progressTowardTarget, type FrequencyActivity } from '../../utils/weekly';
+  import { formatDuration } from '../../utils/time';
+  import { parseNumberInput, sanitizeText, validateActivityName, validateMinutesValue } from '../../utils/validation';
+  import { browserStore, createId } from '../../utils/storage';
+  import { downloadFile, toCsv } from '../../utils/export';
+  import { track } from '../../utils/analytics';
+  import { $, flash, h, onFirstInteraction, scheduler } from '../../scripts/dom';
+  import type { DefaultFrequencyActivity } from '../../data/defaults';
+
+  interface Row {
+    id: string;
+    name: string;
+    minutes: string;
+    sessions: string;
+  }
+  interface Config {
+    id: string;
+    defaults: DefaultFrequencyActivity[];
+    target: { minutes: number; label: string } | null;
+  }
+
+  const store = browserStore();
+  const isRows = (v: unknown): v is Row[] =>
+    Array.isArray(v) && v.every((r) => r && typeof r.id === 'string' && typeof r.name === 'string' && typeof r.minutes === 'string' && typeof r.sessions === 'string');
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-frequency]')) {
+    const config = JSON.parse(root.dataset.frequency!) as Config;
+    const STORAGE_KEY = `frequency-${config.id}`;
+    const list = $<HTMLUListElement>(root, '[data-list]');
+    const template = $<HTMLTemplateElement>(root, '[data-row-template]');
+    const status = root.querySelector('[data-status]');
+    const defaults = (): Row[] => config.defaults.map((d) => ({ id: createId(), name: d.name, minutes: String(d.minutesPerSession), sessions: String(d.sessionsPerWeek) }));
+    const saved = store.get<Row[] | null>(STORAGE_KEY, null, (v): v is Row[] | null => v === null || isRows(v));
+    let rows: Row[] = saved ?? defaults();
+
+    const errorsFor = (r: Row) => [
+      ...validateActivityName(r.name).errors,
+      ...validateMinutesValue(parseNumberInput(r.minutes), 'Minutes each time', { max: 1440 }).errors,
+      ...validateMinutesValue(parseNumberInput(r.sessions), 'Times per week', { max: 21 }).errors,
+    ];
+
+    const buildRow = (row: Row) => {
+      const li = template.content.firstElementChild!.cloneNode(true) as HTMLLIElement;
+      const uid = `${config.id}-${row.id}`;
+      li.dataset.id = row.id;
+      for (const f of ['name', 'minutes', 'sessions'] as const) {
+        const input = li.querySelector<HTMLInputElement>(`[data-field="${f}"]`)!;
+        input.id = `${uid}-${f}`;
+        input.value = row[f];
+        li.querySelector<HTMLLabelElement>(`[data-for="${f}"]`)!.htmlFor = input.id;
+      }
+      li.querySelector('[data-error]')!.id = `${uid}-error`;
+      li.querySelector('[data-action="remove"]')!.setAttribute('aria-label', `Remove ${row.name || 'activity'}`);
+      return li;
+    };
+
+    const update = scheduler(() => {
+      const valid: FrequencyActivity[] = [];
+      let invalid = 0;
+      for (const row of rows) {
+        const li = list.querySelector<HTMLLIElement>(`[data-id="${CSS.escape(row.id)}"]`);
+        const errors = errorsFor(row);
+        if (li) {
+          const errEl = li.querySelector<HTMLElement>('[data-error]')!;
+          errEl.hidden = errors.length === 0;
+          errEl.textContent = errors.join(' ');
+          li.querySelector('[data-field="name"]')!.toggleAttribute('aria-invalid', !validateActivityName(row.name).valid);
+          li.querySelector('[data-field="minutes"]')!.toggleAttribute('aria-invalid', errors.some((e) => e.startsWith('Minutes')));
+          li.querySelector('[data-field="sessions"]')!.toggleAttribute('aria-invalid', errors.some((e) => e.startsWith('Times')));
+        }
+        if (errors.length) {
+          invalid++;
+          if (li) li.querySelector('[data-field="weekly"]')!.textContent = '—';
+          continue;
+        }
+        valid.push({ id: row.id, name: sanitizeText(row.name), minutesPerSession: parseNumberInput(row.minutes)!, sessionsPerWeek: parseNumberInput(row.sessions)! });
+      }
+      const totals = calculateFrequencyTotals(valid);
+      for (const item of totals.items) {
+        const out = list.querySelector(`[data-id="${CSS.escape(item.id)}"] [data-field="weekly"]`);
+        if (out) out.textContent = `${formatDuration(item.weeklyMinutes)} / week`;
+      }
+      $(root, '[data-out="weekly"]').textContent = formatDuration(totals.weeklyMinutes);
+      $(root, '[data-out="daily"]').textContent = formatDuration(Math.round(totals.dailyAverageMinutes));
+      $(root, '[data-out="yearly"]').textContent = formatDuration(totals.weeklyMinutes * 52);
+
+      if (config.target) {
+        const p = progressTowardTarget(totals.weeklyMinutes, config.target.minutes);
+        $(root, '[data-out="target-text"]').textContent = p.met ? `${p.percent}% · reached` : `${p.percent}% · ${formatDuration(p.remainingMinutes)} to go`;
+        $(root, '[data-out="target-bar"]').style.width = `${Math.min(100, p.percent)}%`;
+      }
+
+      const invalidEl = $(root, '[data-out="invalid"]');
+      invalidEl.hidden = invalid === 0;
+      invalidEl.textContent = invalid ? `${invalid} ${invalid === 1 ? 'activity has' : 'activities have'} an error and ${invalid === 1 ? 'is' : 'are'} not included.` : '';
+
+      const max = Math.max(1, ...totals.items.map((i) => i.weeklyMinutes));
+      $(root, '[data-out="bars"]').replaceChildren(
+        ...totals.items
+          .filter((i) => i.weeklyMinutes > 0)
+          .sort((a, b) => b.weeklyMinutes - a.weeklyMinutes)
+          .map((i) => {
+            const bar = h('div', { class: 'h-full rounded-full bg-brand-600 dark:bg-brand-500' });
+            bar.style.width = `${(i.weeklyMinutes / max) * 100}%`;
+            return h(
+              'li',
+              {},
+              h('div', { class: 'flex justify-between gap-2' }, h('span', { text: i.name }), h('span', { class: 'tabular-nums', text: `${formatDuration(i.weeklyMinutes)} · ${formatDuration(Math.round(i.dailyAverageMinutes))}/day` })),
+              h('div', { class: 'mt-1 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700', 'aria-hidden': 'true' }, bar),
+            );
+          }),
+      );
+    });
+
+    const renderList = () => {
+      list.replaceChildren(...rows.map(buildRow));
+      update();
+    };
+
+    list.addEventListener('input', (event) => {
+      const target = event.target as HTMLInputElement;
+      const li = target.closest<HTMLLIElement>('[data-row]');
+      const row = rows.find((r) => r.id === li?.dataset.id);
+      const f = target.dataset.field as 'name' | 'minutes' | 'sessions' | undefined;
+      if (!row || !f || !(f in row)) return;
+      row[f] = target.value;
+      if (f === 'name') li!.querySelector('[data-action="remove"]')!.setAttribute('aria-label', `Remove ${row.name || 'activity'}`);
+      update();
+    });
+    list.addEventListener('click', (event) => {
+      const btn = (event.target as Element).closest('[data-action="remove"]');
+      if (!btn) return;
+      const index = rows.findIndex((r) => r.id === btn.closest<HTMLLIElement>('[data-row]')!.dataset.id);
+      const [removed] = rows.splice(index, 1);
+      renderList();
+      flash(status, `Removed “${removed?.name || 'activity'}”.`);
+      const next = list.querySelectorAll<HTMLInputElement>('[data-field="name"]')[Math.min(index, rows.length - 1)];
+      (next ?? root.querySelector<HTMLButtonElement>('[data-action="add"]'))?.focus();
+    });
+    const on = (a: string, fn: () => void) => root.querySelector(`[data-action="${a}"]`)?.addEventListener('click', fn);
+    on('add', () => {
+      rows.push({ id: createId(), name: 'New activity', minutes: '30', sessions: '1' });
+      renderList();
+      const input = list.querySelector<HTMLInputElement>(`[data-id="${CSS.escape(rows.at(-1)!.id)}"] [data-field="name"]`);
+      input?.focus();
+      input?.select();
+    });
+    on('reset', () => {
+      if (!confirm('Restore the default activities? Your current changes on this page will be replaced.')) return;
+      rows = defaults();
+      renderList();
+      flash(status, 'Default activities restored.');
+    });
+    on('save', () => {
+      const ok = store.set(STORAGE_KEY, rows);
+      flash(status, ok ? 'Saved on this device.' : 'Could not save: browser storage is unavailable.');
+      if (ok) track('schedule_saved', { calculator: config.id });
+    });
+    on('export', () => {
+      downloadFile(
+        `dailybalance-${config.id}.csv`,
+        toCsv([['Activity', 'Minutes each time', 'Times per week', 'Minutes per week'], ...rows.map((r) => {
+          const m = parseNumberInput(r.minutes) ?? 0;
+          const s = parseNumberInput(r.sessions) ?? 0;
+          return [sanitizeText(r.name), m, s, m * s];
+        })]),
+      );
+      track('export', { calculator: config.id, format: 'csv' });
+    });
+    onFirstInteraction(root, () => track('calculator_used', { calculator: config.id }));
+
+    renderList();
+    if (saved) flash(status, 'Restored the activities you saved on this device.');
+  }
+</script>

@@ -1,0 +1,66 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+import WorkWeekCalculator from '../components/calculators/WorkWeekCalculator.astro';
+import WorkSources from '../components/WorkSources.astro';
+
+const faqs = [
+  {
+    question: 'How do I calculate my weekly working hours?',
+    answer:
+      'Add up the hours actually worked on each day, excluding unpaid breaks. Five days of 7 h 30 min make 37 h 30 min; four days of 8 h plus a 4-hour Friday make 36 hours.',
+  },
+  {
+    question: 'Why does commuting only count on office days?',
+    answer:
+      'On remote days you do not travel, so the calculator ignores commute time for days marked “Remote” or “Day off”. This shows how much time hybrid working saves.',
+  },
+  {
+    question: 'How is weekly overtime calculated?',
+    answer:
+      'Weekly overtime is the total hours worked minus your contracted weekly hours, if positive. Some contracts calculate overtime per day instead; use the daily working hours calculator for that.',
+  },
+];
+---
+
+<CalculatorLayout
+  title="Weekly Working Hours Calculator – Hybrid & Overtime"
+  description="Weekly working hours calculator for office, remote and hybrid weeks. Total hours worked, overtime against your contract, and commuting time per week."
+  h1="Weekly Working Hours Calculator"
+  lead="Enter each day of your week — office, remote or day off — to total your working hours, compare them with your contract and see how much time commuting takes."
+  breadcrumbs={[
+    { label: 'Working Hours Calculator', href: '/working-hours-calculator/' },
+    { label: 'Weekly Working Hours', href: '/weekly-working-hours-calculator/' },
+  ]}
+  faqs={faqs}
+  related={['/working-hours-calculator/', '/24-hour-calculator/', '/daily-schedule-planner/', '/household-chores-calculator/', '/weekly-exercise-calculator/', '/sleep-calculator/']}
+  relatedGuides={[{ href: '/guides/how-to-calculate-your-daily-working-hours/', label: 'How to calculate your daily working hours' }]}
+>
+  <WorkWeekCalculator />
+
+  <Fragment slot="how-to">
+    <h2>How to use the weekly working hours calculator</h2>
+    <ol>
+      <li>Enter your contracted hours per week (for example 40 or 37.5 as 37 h 30 min).</li>
+      <li>For each day choose Office, Remote or Day off.</li>
+      <li>Enter hours actually worked, excluding unpaid breaks.</li>
+      <li>Enter your round-trip commute for office days.</li>
+      <li>Save the week on this device to reuse it, or export it as CSV.</li>
+    </ol>
+    <p><strong>Formula:</strong> weekly hours = sum of daily hours worked; weekly overtime = weekly hours − contracted hours (if positive).</p>
+  </Fragment>
+
+  <Fragment slot="examples">
+    <h2>Example: a hybrid week</h2>
+    <p>
+      Three office days of 8 hours with a 1-hour round-trip commute and two remote days of 8 hours give <strong>40 hours worked</strong> and
+      <strong>3 hours of commuting</strong>. Switching one office day to remote saves an hour of commuting without changing working time.
+    </p>
+    <p>
+      A compressed week of four 10-hour days totals 40 hours with one extra day off. With a 37 h 30 min contract, that is 2 h 30 min of weekly overtime.
+    </p>
+  </Fragment>
+
+  <Fragment slot="details">
+    <WorkSources />
+  </Fragment>
+</CalculatorLayout>

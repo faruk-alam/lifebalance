@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolCard from '../components/ToolCard.astro';
+import { CALCULATORS, type CalculatorInfo } from '../data/navigation';
+
+const groups: { id: CalculatorInfo['group']; title: string; intro: string }[] = [
+  { id: 'planning', title: 'Plan your whole day', intro: 'Start here to see how all 24 hours fit together.' },
+  { id: 'sleep', title: 'Sleep', intro: 'Plan bedtimes and wake times, and measure how long you slept.' },
+  { id: 'work', title: 'Work', intro: 'Working hours, breaks, overtime and commuting.' },
+  { id: 'home', title: 'Home', intro: 'How much time housework takes each week.' },
+  { id: 'fitness', title: 'Exercise', intro: 'Daily and weekly exercise time.' },
+  { id: 'personal', title: 'Personal time', intro: 'Meals, family, learning, hobbies and rest.' },
+];
+---
+
+<BaseLayout
+  title="All Time Calculators – Sleep, Work, Chores & Exercise"
+  description="Every DailyBalance calculator in one place: 24-hour allocation, daily schedule planner, sleep, working hours, household chores, exercise and personal time."
+  breadcrumbs={[{ label: 'All calculators', href: '/calculators/' }]}
+>
+  <div class="container-page py-8">
+    <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">All DailyBalance calculators</h1>
+    <p class="mt-3 max-w-3xl text-lg text-slate-700 dark:text-slate-300">
+      Each calculator answers one question about your time. Together they build a complete, realistic picture of your day and week.
+    </p>
+    {
+      groups.map((g) => (
+        <section class="mt-10" aria-labelledby={`group-${g.id}`}>
+          <h2 id={`group-${g.id}`} class="text-2xl font-bold">
+            {g.title}
+          </h2>
+          <p class="mt-1 text-slate-600 dark:text-slate-400">{g.intro}</p>
+          <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {CALCULATORS.filter((c) => c.group === g.id).map((tool) => (
+              <li>
+                <ToolCard tool={tool} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>

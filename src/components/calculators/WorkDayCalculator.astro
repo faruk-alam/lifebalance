@@ -1,0 +1,138 @@
+---
+---
+
+<div data-workday class="card">
+  <form class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-no-print onsubmit="return false">
+    <div>
+      <label class="field-label" for="wd-start">Start time</label>
+      <input id="wd-start" data-in="start" class="input" type="time" value="08:30" required />
+    </div>
+    <div>
+      <label class="field-label" for="wd-end">End time</label>
+      <input id="wd-end" data-in="end" class="input" type="time" value="17:30" required />
+    </div>
+    <div>
+      <label class="field-label" for="wd-break">Unpaid breaks (minutes)</label>
+      <input id="wd-break" data-in="break" class="input" type="number" inputmode="numeric" min="0" max="720" step="1" value="60" />
+    </div>
+    <div>
+      <span class="field-label" id="wd-contract-label">Contracted hours per day</span>
+      <div class="flex gap-2" role="group" aria-labelledby="wd-contract-label">
+        <label class="sr-only" for="wd-contract-h">Contracted hours</label>
+        <input id="wd-contract-h" data-in="contract-h" class="input" type="number" inputmode="numeric" min="0" max="24" step="1" value="8" />
+        <span class="self-center text-sm">h</span>
+        <label class="sr-only" for="wd-contract-m">Contracted minutes</label>
+        <input id="wd-contract-m" data-in="contract-m" class="input" type="number" inputmode="numeric" min="0" max="59" step="5" value="0" />
+        <span class="self-center text-sm">min</span>
+      </div>
+    </div>
+    <div>
+      <label class="field-label" for="wd-commute">Round-trip commute (minutes)</label>
+      <input id="wd-commute" data-in="commute" class="input" type="number" inputmode="numeric" min="0" max="600" step="1" value="60" />
+    </div>
+    <div>
+      <label class="field-label" for="wd-days">Working days per week</label>
+      <input id="wd-days" data-in="days" class="input" type="number" inputmode="numeric" min="1" max="7" step="1" value="5" />
+    </div>
+    <div>
+      <label class="field-label" for="wd-sleep">Sleep (hours per night)</label>
+      <input id="wd-sleep" data-in="sleep" class="input" type="number" inputmode="decimal" min="0" max="16" step="0.25" value="8" />
+    </div>
+  </form>
+
+  <div data-out="errors" class="alert-error mt-4" hidden></div>
+  <div data-out="results" class="mt-6 min-h-64" aria-live="polite"></div>
+  <p class="mt-4 text-xs text-slate-600 dark:text-slate-400">
+    Overtime rules, paid breaks and maximum working hours depend on your contract and local law. Use these figures for planning, not payroll.
+  </p>
+</div>
+
+<script>
+  import { calculateOvertime, calculateWorkDay, workRestBalance } from '../../utils/work';
+  import { formatDuration, MINUTES_PER_HOUR, parseTimeOfDay, toDecimalHours } from '../../utils/time';
+  import { parseNumberInput, validateHoursMinutes, validateMinutesValue } from '../../utils/validation';
+  import { track } from '../../utils/analytics';
+  import { $, h, onFirstInteraction, scheduler } from '../../scripts/dom';
+
+  const root = $(document, '[data-workday]');
+  const val = (n: string) => $<HTMLInputElement>(root, `[data-in="${n}"]`);
+
+  const stat = (label: string, value: string, sub?: string) =>
+    h('div', { class: 'stat' }, h('dt', { class: 'stat-label', text: label }), h('dd', { class: 'stat-value', text: value }), sub ? h('dd', { class: 'text-xs text-slate-600 dark:text-slate-400', text: sub }) : null);
+
+  const update = scheduler(() => {
+    const errors: string[] = [];
+    const start = parseTimeOfDay(val('start').value);
+    const end = parseTimeOfDay(val('end').value);
+    if (start === null) errors.push('Enter a valid start time.');
+    if (end === null) errors.push('Enter a valid end time.');
+    if (start !== null && start === end) errors.push('Start and end time cannot be the same.');
+    const breakMin = parseNumberInput(val('break').value);
+    const commute = parseNumberInput(val('commute').value);
+    const days = parseNumberInput(val('days').value);
+    const sleepH = parseNumberInput(val('sleep').value);
+    const ch = parseNumberInput(val('contract-h').value);
+    const cm = parseNumberInput(val('contract-m').value);
+    const checks: [string, string[]][] = [
+      ['break', validateMinutesValue(breakMin, 'Break time', { max: 720 }).errors],
+      ['commute', validateMinutesValue(commute, 'Commute', { max: 600 }).errors],
+      ['days', validateMinutesValue(days, 'Working days', { min: 1, max: 7 }).errors],
+      ['sleep', sleepH === null || sleepH > 16 ? ['Sleep must be between 0 and 16 hours.'] : []],
+      ['contract-h', validateHoursMinutes(ch, cm).errors.map((e) => `Contracted hours: ${e}`)],
+    ];
+    for (const [name, errs] of checks) {
+      val(name).toggleAttribute('aria-invalid', errs.length > 0);
+      errors.push(...errs);
+    }
+    val('start').toggleAttribute('aria-invalid', start === null || start === end);
+    val('end').toggleAttribute('aria-invalid', end === null || start === end);
+
+    let day: ReturnType<typeof calculateWorkDay> | null = null;
+    if (errors.length === 0) {
+      try {
+        day = calculateWorkDay({ start: start!, end: end!, unpaidBreakMinutes: breakMin! });
+      } catch (e) {
+        errors.push((e as Error).message);
+        val('break').setAttribute('aria-invalid', '');
+      }
+    }
+
+    const errEl = $(root, '[data-out="errors"]');
+    errEl.hidden = errors.length === 0;
+    errEl.textContent = errors.join(' ');
+    const results = $(root, '[data-out="results"]');
+    if (!day) {
+      results.replaceChildren();
+      return;
+    }
+
+    const contract = ch! * MINUTES_PER_HOUR + cm!;
+    const overtime = calculateOvertime(day.workedMinutes, contract);
+    const under = Math.max(0, contract - day.workedMinutes);
+    const sleepMinutes = Math.round(sleepH! * MINUTES_PER_HOUR);
+    const balance = workRestBalance(day.spanMinutes, commute!, sleepMinutes);
+
+    results.replaceChildren(
+      h('p', { class: 'text-lg', text: `You work ${formatDuration(day.workedMinutes)} (${toDecimalHours(day.workedMinutes)} decimal hours) per day.` }),
+      h(
+        'dl',
+        { class: 'mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4' },
+        stat('Worked per day', formatDuration(day.workedMinutes)),
+        stat('At work incl. breaks', formatDuration(day.spanMinutes), `Breaks: ${day.breakPercent}%`),
+        stat(overtime > 0 ? 'Overtime per day' : 'Below contract', formatDuration(overtime > 0 ? overtime : under)),
+        stat('Work + commute', formatDuration(day.spanMinutes + commute!)),
+        stat('Worked per week', formatDuration(day.workedMinutes * days!), `${days} day${days === 1 ? '' : 's'}`),
+        stat('Overtime per week', formatDuration(overtime * days!)),
+        stat('Commute per week', formatDuration(commute! * days!)),
+        stat(balance.overMinutes > 0 ? 'Over 24 h by' : 'Left after work, commute & sleep', formatDuration(balance.overMinutes > 0 ? balance.overMinutes : balance.remainingMinutes)),
+      ),
+      balance.overMinutes > 0
+        ? h('p', { class: 'alert-error mt-3', text: 'Work, commuting and sleep add up to more than 24 hours. Check the times you entered.' })
+        : h('p', { class: 'mt-3 text-sm text-slate-600 dark:text-slate-400', text: `After work (including breaks), commuting and ${formatDuration(sleepMinutes)} of sleep, ${formatDuration(balance.remainingMinutes)} remain for meals, chores, family and rest.` }),
+    );
+  });
+
+  root.addEventListener('input', update);
+  onFirstInteraction(root, () => track('calculator_used', { calculator: 'work-day' }));
+  update();
+</script>

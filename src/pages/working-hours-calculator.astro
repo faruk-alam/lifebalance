@@ -1,0 +1,80 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+import WorkDayCalculator from '../components/calculators/WorkDayCalculator.astro';
+import WorkSources from '../components/WorkSources.astro';
+
+const faqs = [
+  {
+    question: 'How do I calculate my working hours with a lunch break?',
+    answer:
+      'Subtract your start time from your end time, then subtract unpaid breaks. For example 08:30 to 17:30 is 9 hours; minus a 1-hour unpaid lunch gives 8 hours worked.',
+  },
+  {
+    question: 'Should paid breaks be entered as breaks?',
+    answer:
+      'No. Enter only unpaid breaks in the break field. Paid breaks count as working time in most contracts, so leave them in the total.',
+  },
+  {
+    question: 'Can I calculate night shifts?',
+    answer: 'Yes. If your end time is earlier than your start time, for example 22:00 to 06:00, the calculator treats it as a shift that crosses midnight.',
+  },
+  {
+    question: 'What are decimal hours?',
+    answer:
+      'Decimal hours express minutes as a fraction of an hour, as many timesheets require. 7 h 45 min is 7.75 hours; 8 h 20 min is about 8.33 hours.',
+  },
+];
+---
+
+<CalculatorLayout
+  title="Working Hours Calculator – Breaks & Overtime"
+  description="Working hours calculator: enter start and end times and unpaid breaks to get hours worked, decimal hours, overtime, commuting time and what is left of your day."
+  h1="Working Hours Calculator"
+  lead="Calculate how many hours you work each day after unpaid breaks, how much overtime you do, and how much of your day is left once commuting and sleep are included."
+  breadcrumbs={[{ label: 'Working Hours Calculator', href: '/working-hours-calculator/' }]}
+  faqs={faqs}
+  related={['/weekly-working-hours-calculator/', '/24-hour-calculator/', '/daily-schedule-planner/', '/sleep-calculator/', '/household-chores-calculator/', '/personal-time-calculator/']}
+  relatedGuides={[{ href: '/guides/how-to-calculate-your-daily-working-hours/', label: 'How to calculate your daily working hours' }]}
+>
+  <WorkDayCalculator />
+
+  <Fragment slot="how-to">
+    <h2>How to use the working hours calculator</h2>
+    <ol>
+      <li>Enter your start and end time. Night shifts that end after midnight are supported.</li>
+      <li>Enter unpaid breaks in minutes (for example a 30- or 60-minute lunch).</li>
+      <li>Enter your contracted hours per day to see overtime or a shortfall.</li>
+      <li>Add your round-trip commute, working days per week and usual sleep to see weekly totals and how much of the day remains.</li>
+    </ol>
+    <h3>Formulas</h3>
+    <ul>
+      <li><strong>Hours worked</strong> = (end time − start time) − unpaid breaks</li>
+      <li><strong>Daily overtime</strong> = hours worked − contracted daily hours (if positive)</li>
+      <li><strong>Time left</strong> = 24 h − (time at work including breaks + commute + sleep)</li>
+    </ul>
+  </Fragment>
+
+  <Fragment slot="examples">
+    <h2>Examples</h2>
+    <table>
+      <caption class="sr-only">Working hours examples</caption>
+      <thead>
+        <tr><th scope="col">Start</th><th scope="col">End</th><th scope="col">Unpaid break</th><th scope="col">Hours worked</th><th scope="col">Decimal</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>09:00</td><td>17:00</td><td>30 min</td><td>7 h 30 min</td><td>7.5</td></tr>
+        <tr><td>08:30</td><td>17:30</td><td>60 min</td><td>8 h</td><td>8.0</td></tr>
+        <tr><td>07:45</td><td>16:15</td><td>45 min</td><td>7 h 45 min</td><td>7.75</td></tr>
+        <tr><td>22:00</td><td>06:00</td><td>30 min</td><td>7 h 30 min</td><td>7.5</td></tr>
+      </tbody>
+    </table>
+    <p>
+      With an 8-hour contract, working 08:00–18:00 with a 45-minute break gives 9 h 15 min worked and <strong>1 h 15 min overtime</strong> per day — or
+      6 h 15 min over a five-day week.
+    </p>
+  </Fragment>
+
+  <Fragment slot="details">
+    <WorkSources />
+  </Fragment>
+</CalculatorLayout>

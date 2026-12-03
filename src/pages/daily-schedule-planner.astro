@@ -1,0 +1,103 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+import SchedulePlanner from '../components/calculators/SchedulePlanner.astro';
+
+const faqs = [
+  {
+    question: 'How does the planner handle activities that cross midnight?',
+    answer:
+      'If the end time is earlier than the start time, the activity is treated as continuing into the next day. For example, sleep from 23:00 to 07:00 is 8 hours and appears at both ends of the timeline.',
+  },
+  {
+    question: 'What happens when two activities overlap?',
+    answer:
+      'The planner lists every overlap and how long it lasts. Overlapping time is counted only once in “Scheduled”, so your day never appears to have more than 24 hours. Category totals count shared time in each category involved, which is useful when you deliberately combine activities.',
+  },
+  {
+    question: 'Can I save more than one schedule?',
+    answer:
+      'Yes. Save a weekday, a weekend day and a holiday schedule separately, then switch between them with the “Saved schedules” menu. Your work in progress is also kept automatically, so nothing is lost if you close the page before saving. Everything is stored only in this browser.',
+  },
+  {
+    question: 'How do I add my schedule to my calendar?',
+    answer:
+      'Open “Add this schedule to your calendar”, choose whether the activities happen once, every day, Monday to Friday or at weekends, and download the calendar file (.ics). Opening that file imports the activities into Google Calendar, Apple Calendar or Outlook, where you can add reminders.',
+  },
+  {
+    question: 'How does the share link work, and is it private?',
+    answer:
+      '“Copy share link” creates a link that contains the schedule itself, in the part of the address after the # sign. Browsers do not send that part to any server, so nothing is uploaded. Anyone you give the link to sees a copy of the schedule; later changes on either side are not synchronised. It is also a simple way to move a schedule to another device.',
+  },
+  {
+    question: 'I removed an activity by mistake. Can I get it back?',
+    answer:
+      'Yes. Removing an activity, sorting, loading a template, switching schedule or starting a blank one can be reversed with “Undo” — either in the message that appears or with the Undo button below the list — until you make your next change.',
+  },
+  {
+    question: 'Does the planner adjust for daylight-saving time?',
+    answer:
+      'The planner models a standard 24-hour day using clock times, which is what most people plan with. On the two nights a year when clocks change, real elapsed time is one hour shorter or longer than the clock suggests.',
+  },
+  {
+    question: 'What is an activity with zero duration?',
+    answer:
+      'If the start and end times are the same, the activity has no duration. The planner flags it so you can correct the times rather than silently treating it as 0 or 24 hours.',
+  },
+];
+---
+
+<CalculatorLayout
+  title="Daily Schedule Planner – Build a 24-Hour Timetable"
+  description="Free daily schedule planner with start and end times. See your day on a 24-hour timeline, detect overlaps and free periods, handle overnight activities, save schedules."
+  h1="Daily Schedule Planner"
+  lead="Plan your day hour by hour. Add activities with start and end times to see a 24-hour timeline, spot overlaps and gaps, and compare time spent on sleep, work, exercise and chores."
+  breadcrumbs={[{ label: 'Daily Schedule Planner', href: '/daily-schedule-planner/' }]}
+  faqs={faqs}
+  related={['/24-hour-calculator/', '/sleep-calculator/', '/working-hours-calculator/', '/weekly-exercise-calculator/', '/household-chores-calculator/', '/personal-time-calculator/']}
+  relatedGuides={[
+    { href: '/guides/how-to-create-a-realistic-daily-schedule/', label: 'How to create a realistic daily schedule' },
+    { href: '/guides/how-to-organize-your-24-hours/', label: 'How to organise your 24 hours' },
+  ]}
+>
+  <SchedulePlanner />
+
+  <Fragment slot="how-to">
+    <h2>How to use the daily schedule planner</h2>
+    <ol>
+      <li><strong>Start with the example, a template or a blank schedule.</strong> The example shows a typical office weekday. “Start from a template” offers other starting points — remote work, student, night shift, parent at home and a day off — and “New blank schedule” starts from scratch.</li>
+      <li><strong>Enter start and end times.</strong> Type them in the format your device uses (24-hour or AM/PM). An end time earlier than the start time means the activity continues past midnight.</li>
+      <li><strong>Choose a category</strong> for each activity so the planner can total sleep, work, exercise, chores and free time. The coloured stripe beside each activity matches its block on the timeline.</li>
+      <li><strong>Check the overview.</strong> The timeline shows overlapping activities on separate rows, and a red line marks the current time with what is on now and what comes next. Overlapping activities are flagged in the list, and each free period has an “Add” button that fills it with a new activity.</li>
+      <li><strong>Save and reuse.</strong> Your work in progress is kept automatically in this browser. Name the schedule and save it to keep several side by side, “Save as copy” to create a variation, or “Discard changes” to go back to the version you saved.</li>
+      <li><strong>Take it with you.</strong> Add the schedule to your calendar, copy a share link, export a CSV file or print it.</li>
+    </ol>
+    <h3>How the totals are calculated</h3>
+    <p>
+      Each activity is converted into minutes after midnight. Activities that cross midnight are split into two parts (for example 23:00–24:00 and
+      00:00–07:00). The planner then merges overlapping parts, so <strong>scheduled time never exceeds 1,440 minutes</strong>, and the remaining
+      minutes are reported as unscheduled.
+    </p>
+  </Fragment>
+
+  <Fragment slot="examples">
+    <h2>Examples</h2>
+    <h3>Example 1: overlapping activities</h3>
+    <p>
+      Work 09:00–13:00 and a meeting entered separately 12:00–14:00 overlap by <strong>1 hour</strong>. Simply adding durations gives 6 hours, but the
+      day only has 5 hours scheduled (09:00–14:00). The planner reports 5 hours scheduled and lists the 1-hour overlap.
+    </p>
+    <h3>Example 2: a night shift</h3>
+    <p>
+      A shift from 22:00 to 06:00 lasts <strong>8 hours</strong>. Sleep from 07:30 to 14:30 adds 7 hours. Together they leave a free period from 06:00 to
+      07:30 and another from 14:30 to 22:00 (7 h 30 min).
+    </p>
+  </Fragment>
+
+  <Fragment slot="details">
+    <h2>Schedule planner or 24-hour calculator?</h2>
+    <p>
+      Use this planner when <em>timing</em> matters: fitting exercise around work, planning a shift pattern, or finding a quiet hour. Use the
+      <a href="/24-hour-calculator/">24-hour calculator</a> when you only want to know how much time each activity takes in total.
+    </p>
+  </Fragment>
+</CalculatorLayout>

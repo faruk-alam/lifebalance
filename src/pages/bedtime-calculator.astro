@@ -1,0 +1,71 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+import SleepCalculator from '../components/calculators/SleepCalculator.astro';
+import SleepSources from '../components/SleepSources.astro';
+
+const faqs = [
+  {
+    question: 'What time should I go to bed if I wake up at 6 a.m.?',
+    answer:
+      'For 8 hours of sleep with 15 minutes to fall asleep, go to bed at 21:45. For 7 hours, go to bed at 22:45. Enter your own target and fall-asleep time above for a personal result.',
+  },
+  {
+    question: 'Should I include the time it takes to fall asleep?',
+    answer:
+      'Yes. If you go to bed exactly 8 hours before your alarm, you will sleep less than 8 hours. Adding a realistic buffer gives a bedtime that actually delivers your target.',
+  },
+  {
+    question: 'Why does the calculator show several bedtimes based on cycles?',
+    answer:
+      'Some people like to plan around sleep cycles of roughly 90 minutes. These options are approximate because cycle length varies; your main result is based on your chosen target sleep.',
+  },
+];
+---
+
+<CalculatorLayout
+  title="Bedtime Calculator – What Time Should I Go to Bed?"
+  description="Bedtime calculator: enter your wake-up time and target sleep to find when to go to bed, including the time it takes to fall asleep."
+  h1="Bedtime Calculator"
+  lead="Enter the time you need to wake up and how much sleep you want. The calculator works backwards to the time you should be in bed, including time to fall asleep."
+  breadcrumbs={[
+    { label: 'Sleep Calculator', href: '/sleep-calculator/' },
+    { label: 'Bedtime Calculator', href: '/bedtime-calculator/' },
+  ]}
+  faqs={faqs}
+  related={['/wake-up-calculator/', '/sleep-duration-calculator/', '/sleep-calculator/', '/daily-schedule-planner/', '/working-hours-calculator/', '/24-hour-calculator/']}
+>
+  <SleepCalculator modes={['bedtime']} />
+
+  <Fragment slot="how-to">
+    <h2>How to find your bedtime</h2>
+    <ol>
+      <li>Enter the time your alarm goes off.</li>
+      <li>Set your target sleep, for example 7 h 30 min.</li>
+      <li>Set how long it usually takes you to fall asleep.</li>
+      <li>Read your bedtime, the estimated time you fall asleep and your total time in bed.</li>
+    </ol>
+    <p><strong>Formula:</strong> bedtime = wake-up time − target sleep − time to fall asleep.</p>
+  </Fragment>
+
+  <Fragment slot="examples">
+    <h2>Bedtime examples (15 minutes to fall asleep)</h2>
+    <table>
+      <caption class="sr-only">Bedtimes for common wake-up times and sleep targets</caption>
+      <thead>
+        <tr><th scope="col">Wake-up time</th><th scope="col">7 h sleep</th><th scope="col">7 h 30 min sleep</th><th scope="col">8 h sleep</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>05:30</td><td>22:15</td><td>21:45</td><td>21:15</td></tr>
+        <tr><td>06:00</td><td>22:45</td><td>22:15</td><td>21:45</td></tr>
+        <tr><td>06:30</td><td>23:15</td><td>22:45</td><td>22:15</td></tr>
+        <tr><td>07:00</td><td>23:45</td><td>23:15</td><td>22:45</td></tr>
+        <tr><td>07:30</td><td>00:15</td><td>23:45</td><td>23:15</td></tr>
+      </tbody>
+    </table>
+    <p>Want a full week view? Compare weekdays and weekends in the <a href="/sleep-calculator/#compare">sleep calculator</a>.</p>
+  </Fragment>
+
+  <Fragment slot="details">
+    <SleepSources />
+  </Fragment>
+</CalculatorLayout>

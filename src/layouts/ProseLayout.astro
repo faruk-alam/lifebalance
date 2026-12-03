@@ -1,0 +1,26 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  h1: string;
+  path: string;
+  label: string;
+  updated?: string;
+  noindex?: boolean;
+}
+
+const { title, description, h1, path, label, updated, noindex } = Astro.props;
+const dateText = updated ? new Intl.DateTimeFormat('en-GB', { dateStyle: 'long' }).format(new Date(updated)) : null;
+---
+
+<BaseLayout title={title} description={description} breadcrumbs={[{ label, href: path }]} noindex={noindex}>
+  <article class="container-page py-8">
+    <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">{h1}</h1>
+    {dateText && <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Last updated: <time datetime={updated}>{dateText}</time></p>}
+    <div class="prose-content mt-6">
+      <slot />
+    </div>
+  </article>
+</BaseLayout>

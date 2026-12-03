@@ -1,0 +1,74 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+import FrequencyCalculator from '../components/calculators/FrequencyCalculator.astro';
+import { DEFAULT_CHORES } from '../data/defaults';
+
+const faqs = [
+  {
+    question: 'How do I estimate how long chores take?',
+    answer:
+      'Time a few typical sessions with a timer rather than guessing — people often underestimate small daily tasks such as washing up and tidying, which add up over a week.',
+  },
+  {
+    question: 'How can I compare chores between household members?',
+    answer:
+      'Fill in the calculator once for each person (or save one copy, export it, and repeat). Comparing weekly totals is often more useful than comparing the number of tasks.',
+  },
+  {
+    question: 'Why is the yearly total so large?',
+    answer:
+      'Small daily tasks add up: 15 minutes of washing up every day is 1 h 45 min a week and about 91 hours a year. Seeing the yearly number can help when deciding whether a time-saving appliance or service is worth it.',
+  },
+];
+---
+
+<CalculatorLayout
+  title="Household Chores Calculator – Daily & Weekly Time"
+  description="Household chores calculator: add cleaning, cooking, laundry, dishes, shopping and custom tasks to see how much time housework takes per day, week and year."
+  h1="Household Chores Calculator"
+  lead="Find out how much time housework really takes. Enter how long each chore lasts and how often you do it to see daily, weekly and yearly totals."
+  breadcrumbs={[{ label: 'Household Chores Calculator', href: '/household-chores-calculator/' }]}
+  faqs={faqs}
+  related={['/24-hour-calculator/', '/daily-schedule-planner/', '/personal-time-calculator/', '/working-hours-calculator/', '/exercise-time-calculator/', '/weekly-working-hours-calculator/']}
+  relatedGuides={[{ href: '/guides/how-much-time-for-household-chores/', label: 'How much time should you allocate to household chores?' }]}
+>
+  <FrequencyCalculator id="household" title="Your household tasks" defaults={DEFAULT_CHORES} />
+
+  <Fragment slot="how-to">
+    <h2>How to use the household chores calculator</h2>
+    <ol>
+      <li>Review the list of common chores and delete the ones that do not apply.</li>
+      <li>For each chore, enter the minutes it takes each time and how many times a week you do it.</li>
+      <li>Add custom tasks such as pet care, ironing or paperwork.</li>
+      <li>Read the weekly total, daily average and yearly total, and see which chores take the most time.</li>
+    </ol>
+    <p><strong>Formula:</strong> weekly time = minutes each time × times per week. Daily average = weekly time ÷ 7.</p>
+  </Fragment>
+
+  <Fragment slot="examples">
+    <h2>Example</h2>
+    <table>
+      <caption class="sr-only">Example weekly household chores</caption>
+      <thead>
+        <tr><th scope="col">Chore</th><th scope="col">Each time</th><th scope="col">Times per week</th><th scope="col">Per week</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Cooking</td><td>40 min</td><td>7</td><td>4 h 40 min</td></tr>
+        <tr><td>Washing dishes</td><td>15 min</td><td>7</td><td>1 h 45 min</td></tr>
+        <tr><td>Cleaning</td><td>30 min</td><td>3</td><td>1 h 30 min</td></tr>
+        <tr><td>Laundry</td><td>30 min</td><td>2</td><td>1 h</td></tr>
+        <tr><td>Grocery shopping</td><td>60 min</td><td>1</td><td>1 h</td></tr>
+        <tr><td><strong>Total</strong></td><td></td><td></td><td><strong>9 h 55 min</strong> (about 1 h 25 min per day)</td></tr>
+      </tbody>
+    </table>
+  </Fragment>
+
+  <Fragment slot="details">
+    <h2>Making chores fit your day</h2>
+    <p>
+      Once you know your weekly total, add it to the <a href="/24-hour-calculator/">24-hour calculator</a> as a daily average, or block specific chores in
+      the <a href="/daily-schedule-planner/">daily schedule planner</a>. Batching similar tasks (for example cooking twice for the next day) is a common way
+      to reduce time spent on setup and cleaning up.
+    </p>
+  </Fragment>
+</CalculatorLayout>

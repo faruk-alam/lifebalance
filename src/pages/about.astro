@@ -1,0 +1,43 @@
+---
+import ProseLayout from '../layouts/ProseLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<ProseLayout
+  title="About DailyBalance – Our Approach to Time Planning"
+  description="Why DailyBalance exists, how the calculators work, how content is written and reviewed, and how the site is funded."
+  h1="About DailyBalance"
+  path="/about/"
+  label="About"
+>
+  <p>
+    <strong>{SITE.name}</strong> is a free set of connected time-planning tools. The idea is simple: every day has 24 hours, and sleep, work, home, health
+    and free time all have to fit inside them. Most calculators look at one of those in isolation; DailyBalance shows how they fit together.
+  </p>
+
+  <h2>Our principles</h2>
+  <ul>
+    <li><strong>Accurate calculations.</strong> All calculations use whole minutes and are covered by automated tests, including midnight crossings, overlaps and over-allocated days.</li>
+    <li><strong>Private by default.</strong> No account is needed. Everything you enter stays in your browser unless you export it yourself.</li>
+    <li><strong>Honest information.</strong> Health-related statements cite public sources such as the WHO and CDC. Planning advice is labelled as such. We do not invent reviews, ratings or statistics.</li>
+    <li><strong>Usable first.</strong> Advertising, if shown, is kept away from calculator controls and never placed to cause accidental clicks.</li>
+  </ul>
+
+  <h2>How content is created</h2>
+  <p>
+    Guides are written to answer practical questions and are reviewed for accuracy before publication. Each guide shows its publication date and, where
+    applicable, when it was last updated or reviewed. If you spot an error, please <a href="/contact/">tell us</a> and we will correct it.
+  </p>
+
+  <h2>How DailyBalance is funded</h2>
+  <p>
+    The tools are free. The site may be supported by advertising and by affiliate links on clearly labelled product guides. See our
+    <a href="/affiliate-disclosure/">affiliate disclosure</a> and <a href="/privacy-policy/">privacy policy</a> for details.
+  </p>
+
+  <h2>What DailyBalance is not</h2>
+  <p>
+    DailyBalance is not a medical, legal or financial service. Results are estimates for planning. For health concerns, employment questions or pay
+    disputes, consult a qualified professional or official source.
+  </p>
+</ProseLayout>

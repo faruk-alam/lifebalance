@@ -1,0 +1,35 @@
+---
+interface Props {
+  uid: string;
+  name?: string;
+  minutesPerSession?: number | string;
+  sessionsPerWeek?: number | string;
+  weekly?: string;
+}
+const { uid, name = '', minutesPerSession = '', sessionsPerWeek = '', weekly = '' } = Astro.props;
+---
+
+<li
+  data-row
+  class="grid grid-cols-[1fr_1fr_2.75rem] items-end gap-x-2 gap-y-2 border-b border-slate-200 py-3 last:border-b-0 sm:grid-cols-[minmax(0,2fr)_7rem_7rem_minmax(0,1fr)_2.75rem] sm:items-center dark:border-slate-800"
+>
+  <div class="col-span-3 sm:col-span-1">
+    <label class="field-label text-xs sm:sr-only" for={`${uid}-name`} data-for="name">Activity</label>
+    <input id={`${uid}-name`} data-field="name" class="input-sm" type="text" maxlength="60" autocomplete="off" required value={name} />
+  </div>
+  <div>
+    <label class="field-label text-xs sm:sr-only" for={`${uid}-minutes`} data-for="minutes">Minutes each time</label>
+    <input id={`${uid}-minutes`} data-field="minutes" class="input-sm tabular-nums" type="number" inputmode="numeric" min="0" max="1440" step="5" value={minutesPerSession} />
+  </div>
+  <div>
+    <label class="field-label text-xs sm:sr-only" for={`${uid}-sessions`} data-for="sessions">Times per week</label>
+    <input id={`${uid}-sessions`} data-field="sessions" class="input-sm tabular-nums" type="number" inputmode="numeric" min="0" max="21" step="1" value={sessionsPerWeek} />
+  </div>
+  <output data-field="weekly" class="col-span-2 self-center text-sm text-slate-700 tabular-nums sm:col-span-1 dark:text-slate-300">{weekly}</output>
+  <button type="button" data-action="remove" class="btn-icon" aria-label={`Remove ${name || 'activity'}`}>
+    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18"></path>
+    </svg>
+  </button>
+  <p data-error id={`${uid}-error`} class="col-span-full text-sm text-red-700 dark:text-red-300" hidden></p>
+</li>

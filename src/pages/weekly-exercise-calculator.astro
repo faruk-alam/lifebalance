@@ -1,0 +1,61 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+import ExerciseWeekPlanner from '../components/calculators/ExerciseWeekPlanner.astro';
+import ExerciseSources from '../components/ExerciseSources.astro';
+
+const faqs = [
+  {
+    question: 'What counts as moderate and vigorous intensity?',
+    answer:
+      'As a rough guide, moderate activity raises your breathing and heart rate but still lets you talk (for example brisk walking); vigorous activity makes it hard to say more than a few words (for example running). Classify activities as they feel for you.',
+  },
+  {
+    question: 'Why are vigorous minutes counted twice?',
+    answer:
+      'The WHO guidelines treat 75 minutes of vigorous activity as roughly equivalent to 150 minutes of moderate activity, so one vigorous minute is counted as two moderate-equivalent minutes.',
+  },
+  {
+    question: 'Do I have to exercise every day?',
+    answer: 'No. The guideline is a weekly total, so it can be spread across the week in whatever way suits your schedule.',
+  },
+];
+---
+
+<CalculatorLayout
+  title="Weekly Exercise Planner – Plan Your Week of Activity"
+  description="Weekly exercise planner: plan moderate and vigorous activity and strength training day by day, then compare your week with the WHO guideline for adults."
+  h1="Weekly Exercise Planner"
+  lead="Plan your exercise for each day of the week. The planner totals moderate and vigorous minutes, counts strength-training days and compares your week with WHO guidance for adults."
+  breadcrumbs={[
+    { label: 'Exercise Time Calculator', href: '/exercise-time-calculator/' },
+    { label: 'Weekly Exercise Planner', href: '/weekly-exercise-calculator/' },
+  ]}
+  faqs={faqs}
+  related={['/exercise-time-calculator/', '/daily-schedule-planner/', '/24-hour-calculator/', '/weekly-working-hours-calculator/', '/sleep-calculator/', '/personal-time-calculator/']}
+  relatedGuides={[{ href: '/guides/how-to-calculate-weekly-exercise-time/', label: 'How to calculate weekly exercise time' }]}
+>
+  <ExerciseWeekPlanner />
+
+  <Fragment slot="how-to">
+    <h2>How to use the weekly exercise planner</h2>
+    <ol>
+      <li>For each day, enter minutes of moderate-intensity and vigorous-intensity activity.</li>
+      <li>Tick “Yes” on days you do muscle-strengthening activity.</li>
+      <li>Read your total active time, moderate-equivalent minutes and strength days.</li>
+    </ol>
+    <p><strong>Formula:</strong> moderate-equivalent minutes = moderate minutes + 2 × vigorous minutes.</p>
+  </Fragment>
+
+  <Fragment slot="examples">
+    <h2>Examples</h2>
+    <ul>
+      <li>30 minutes of brisk walking on 5 days = <strong>150 moderate-equivalent minutes</strong>.</li>
+      <li>25 minutes of running on 3 days = 75 vigorous minutes = <strong>150 moderate-equivalent minutes</strong>.</li>
+      <li>Walking 30 minutes on 3 days plus one 30-minute run = 90 + 60 = <strong>150 moderate-equivalent minutes</strong>.</li>
+    </ul>
+  </Fragment>
+
+  <Fragment slot="details">
+    <ExerciseSources />
+  </Fragment>
+</CalculatorLayout>

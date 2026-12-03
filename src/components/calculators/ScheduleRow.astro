@@ -1,0 +1,78 @@
+---
+import { CATEGORIES, CATEGORY_IDS, type CategoryId } from '../../data/categories';
+
+interface Props {
+  uid: string;
+  name?: string;
+  category?: CategoryId;
+  start?: string;
+  end?: string;
+  duration?: string;
+}
+
+const { uid, name = '', category = 'other', start = '', end = '', duration = '' } = Astro.props;
+---
+
+<li
+  data-row
+  class="border-b border-l-4 border-slate-200 py-3 pl-3 last:border-b-0 dark:border-slate-800"
+  style={`border-left-color:${CATEGORIES[category].color}`}
+>
+  <div class="grid gap-2 sm:grid-cols-[minmax(0,1fr)_12.5rem]">
+    <div>
+      <label class="sr-only" for={`${uid}-name`} data-for="name">Activity</label>
+      <input
+        id={`${uid}-name`}
+        data-field="name"
+        class="input-sm font-medium"
+        type="text"
+        maxlength="60"
+        autocomplete="off"
+        placeholder="Activity name"
+        required
+        value={name}
+      />
+    </div>
+    <div>
+      <label class="sr-only" for={`${uid}-category`} data-for="category">Category</label>
+      <select id={`${uid}-category`} data-field="category" class="input-sm">
+        {CATEGORY_IDS.map((id) => <option value={id} selected={id === category}>{CATEGORIES[id].label}</option>)}
+      </select>
+    </div>
+  </div>
+  <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+    <div class="min-w-0 flex-1 sm:w-32 sm:flex-none">
+      <label class="sr-only" for={`${uid}-start`} data-for="start">Start</label>
+      <input
+        id={`${uid}-start`}
+        data-field="start"
+        class="input-sm px-1.5 tabular-nums sm:px-2 max-sm:[&::-webkit-calendar-picker-indicator]:hidden"
+        type="time"
+        required
+        value={start}
+      />
+    </div>
+    <span class="hidden text-slate-500 sm:inline dark:text-slate-400" aria-hidden="true">–</span>
+    <div class="min-w-0 flex-1 sm:w-32 sm:flex-none">
+      <label class="sr-only" for={`${uid}-end`} data-for="end">End</label>
+      <input
+        id={`${uid}-end`}
+        data-field="end"
+        class="input-sm px-1.5 tabular-nums sm:px-2 max-sm:[&::-webkit-calendar-picker-indicator]:hidden"
+        type="time"
+        required
+        value={end}
+      />
+    </div>
+    <output
+      data-field="duration"
+      class="order-last basis-full text-sm text-slate-600 tabular-nums sm:order-none sm:ml-1 sm:basis-auto dark:text-slate-400">{duration}</output
+    >
+    <button type="button" data-action="remove" class="btn-icon sm:ml-auto" aria-label={`Remove ${name || 'activity'}`}>
+      <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18"></path>
+      </svg>
+    </button>
+  </div>
+  <p data-error id={`${uid}-error`} class="mt-1 text-sm text-red-700 dark:text-red-300" hidden></p>
+</li>

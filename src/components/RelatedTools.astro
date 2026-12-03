@@ -1,0 +1,40 @@
+---
+import { calculatorsByHref } from '../data/navigation';
+import ToolCard from './ToolCard.astro';
+
+interface Props {
+  hrefs: string[];
+  heading?: string;
+  guides?: { href: string; label: string }[];
+}
+
+const { hrefs, heading = 'Related tools', guides = [] } = Astro.props;
+const tools = calculatorsByHref(hrefs);
+---
+
+<section aria-labelledby="related-heading" class="mt-12" data-no-print>
+  <h2 id="related-heading" class="text-2xl font-bold">{heading}</h2>
+  <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {
+      tools.map((tool) => (
+        <li>
+          <ToolCard tool={tool} />
+        </li>
+      ))
+    }
+  </ul>
+  {
+    guides.length > 0 && (
+      <>
+        <h3 class="mt-8 text-lg font-semibold">Related guides</h3>
+        <ul class="mt-2 list-disc space-y-1 pl-6">
+          {guides.map((g) => (
+            <li>
+              <a href={g.href}>{g.label}</a>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+</section>

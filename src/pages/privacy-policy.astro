@@ -1,0 +1,100 @@
+---
+import ProseLayout from '../layouts/ProseLayout.astro';
+import { ADS, ANALYTICS, SITE } from '../data/site';
+
+const adsOn = ADS.enabled && ADS.client !== '';
+const analyticsOn = ANALYTICS.ga4MeasurementId !== '';
+---
+
+<ProseLayout
+  title="Privacy Policy"
+  description="How DailyBalance handles your data: calculations run in your browser, schedules stay on your device, and how analytics, advertising and consent work."
+  h1="Privacy policy"
+  path="/privacy-policy/"
+  label="Privacy policy"
+  updated={SITE.legalUpdated}
+>
+  <p>
+    This policy explains what data DailyBalance processes and why. In short: <strong>the information you enter into our calculators stays on your
+    device.</strong>
+  </p>
+
+  <h2>Who is responsible</h2>
+  <p>
+    The data controller for this website is {SITE.operator}. You can contact us at <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+  </p>
+
+  <h2>Data you enter into calculators</h2>
+  <p>
+    Activities, times, sleep schedules and other values you enter are processed only in your browser. They are not sent to our servers or to third
+    parties. When you save a schedule — and automatically, once you start editing, for your work in progress in the 24-hour calculator and the daily
+    schedule planner — the data is stored in your browser’s <strong>local storage</strong> under keys beginning with
+    <code>dailybalance:</code>. It remains there until you delete it. You can remove it at any time using “Delete my saved data” in the footer or by clearing
+    site data in your browser settings.
+  </p>
+  <p>Exports (CSV and calendar files) are created on your device and downloaded directly; we never receive them.</p>
+  <p>
+    A share link created in the schedule planner contains the schedule itself in the part of the address after “#”. Browsers do not send that part to
+    our servers, so we never receive it. Anyone you give the link to can see that schedule.
+  </p>
+
+  <h2>Server logs</h2>
+  <p>
+    Like most websites, our hosting provider records technical request data — such as IP address, date and time, requested page, browser type and
+    referrer — to deliver the site and protect it against abuse. This is based on our legitimate interest in operating a secure website (Art. 6(1)(f)
+    GDPR). Logs are kept only as long as necessary for these purposes, according to the hosting provider’s retention settings.
+  </p>
+
+  <h2>Offline use and caching</h2>
+  <p>
+    If your browser supports it, a service worker stores copies of our pages and files so the calculators work offline. These caches contain only public
+    website files, never your schedules.
+  </p>
+
+  <h2>Analytics</h2>
+  {
+    analyticsOn ? (
+      <p>
+        We use Google Analytics 4 to understand how the site is used, for example which calculators are opened. Analytics cookies are set only after you
+        give consent through our consent banner. We send only general events such as “calculator used” or “schedule saved” — never the activities, times or
+        durations you enter. Google Ireland Limited acts as our processor; data may be transferred to the United States under the EU–US Data Privacy
+        Framework.
+      </p>
+    ) : (
+      <p>DailyBalance does not currently use analytics tools. If this changes, we will update this policy and ask for your consent where required.</p>
+    )
+  }
+
+  <h2>Advertising</h2>
+  {
+    adsOn ? (
+      <p>
+        We show ads through Google AdSense. In the EEA, the UK and Switzerland, a Google-certified consent management platform asks for your choices
+        before personalised ads or advertising cookies are used. You can change your choices at any time through the privacy settings link provided by the
+        consent banner. Google’s use of data is described at{' '}
+        <a href="https://policies.google.com/technologies/partner-sites" rel="noopener" target="_blank">
+          How Google uses information from sites that use its services
+        </a>
+        .
+      </p>
+    ) : (
+      <p>DailyBalance does not currently display advertising. If advertising is introduced, this section will be updated before it goes live.</p>
+    )
+  }
+
+  <h2>Affiliate links</h2>
+  <p>
+    Some product guides may contain affiliate links. When you click one, you leave DailyBalance and the merchant or affiliate network may set its own
+    cookies to attribute a purchase. Their privacy policies apply. See our <a href="/affiliate-disclosure/">affiliate disclosure</a>.
+  </p>
+
+  <h2>Your rights</h2>
+  <p>
+    Under the GDPR you have the right to access, rectify, erase and restrict processing of your personal data, to object to processing, to data
+    portability, and to withdraw consent at any time. You also have the right to lodge a complaint with a supervisory authority — in Italy, the
+    <a href="https://www.garanteprivacy.it/" rel="noopener" target="_blank">Garante per la protezione dei dati personali</a>.
+  </p>
+
+  <h2>Changes</h2>
+  <p>We will update this page if our practices change. The date at the top shows the latest revision. See also our <a href="/cookie-policy/">cookie policy</a>.</p>
+</ProseLayout>

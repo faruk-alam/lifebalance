@@ -1,0 +1,101 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+import AllocationCalculator from '../components/calculators/AllocationCalculator.astro';
+
+const faqs = [
+  {
+    question: 'What should I do if my activities add up to more than 24 hours?',
+    answer:
+      'The calculator shows how much you are over and hides percentages, because percentages of an impossible day would be misleading. Usually it means some activities overlap in real life (for example childcare while cooking) or that an estimate is too generous. Reduce or merge activities until the total fits, or use the daily schedule planner to model overlapping activities explicitly.',
+  },
+  {
+    question: 'Why is it fine to leave some time unallocated?',
+    answer:
+      'Real days contain transitions, short breaks, waiting and unexpected tasks. Leaving 30–60 minutes unallocated often makes a plan more realistic than filling every minute.',
+  },
+  {
+    question: 'What is the difference between this calculator and the daily schedule planner?',
+    answer:
+      'This calculator works with durations only — how many hours go to each activity. The schedule planner works with real start and end times, so it can detect overlaps, gaps and activities that cross midnight.',
+  },
+  {
+    question: 'Is my data sent anywhere?',
+    answer:
+      'No. Calculations run in your browser. Once you change something, your activities are kept automatically in your browser’s local storage only, so they are still here on your next visit, and you can delete them at any time from the footer.',
+  },
+  {
+    question: 'How are the percentages calculated?',
+    answer:
+      'Each activity’s percentage is its duration divided by 1,440 minutes (24 hours), multiplied by 100 and rounded to one decimal place. Because of rounding, the percentages may add up to 99.9% or 100.1%.',
+  },
+];
+---
+
+<CalculatorLayout
+  title="24-Hour Calculator – Plan How You Spend Your Day"
+  description="Free 24-hour time allocation calculator. Split your day between sleep, work, chores, exercise and free time, see what is left and visualise your day in a chart."
+  h1="24-Hour Time Allocation Calculator"
+  lead="Divide your 24 hours between sleep, work, chores, exercise, family and free time. See your total, what is left, and how each activity fits into your day."
+  breadcrumbs={[{ label: '24-Hour Calculator', href: '/24-hour-calculator/' }]}
+  faqs={faqs}
+  related={['/daily-schedule-planner/', '/sleep-calculator/', '/working-hours-calculator/', '/household-chores-calculator/', '/exercise-time-calculator/', '/personal-time-calculator/']}
+  relatedGuides={[
+    { href: '/guides/how-to-organize-your-24-hours/', label: 'How to organise your 24 hours' },
+    { href: '/guides/how-to-create-a-realistic-daily-schedule/', label: 'How to create a realistic daily schedule' },
+  ]}
+>
+  <AllocationCalculator />
+
+  <Fragment slot="how-to">
+    <h2>How to use the 24-hour calculator</h2>
+    <ol>
+      <li><strong>Start from the example day.</strong> The list is pre-filled with a typical weekday so you can see how it works.</li>
+      <li><strong>Edit names and durations.</strong> Enter whole hours and minutes (0–59) for each activity. Set an activity to 0 if it does not apply.</li>
+      <li><strong>Add or remove activities.</strong> Use “Add activity” for anything missing and choose a category so totals group sensibly. A removal can be reversed with “Undo”.</li>
+      <li><strong>Read the summary.</strong> The panel shows total allocated time, unallocated time and a chart by category.</li>
+      <li><strong>Come back, export or print.</strong> Your changes are saved automatically in this browser only, so they are still here next time. Export creates a CSV file you can open in a spreadsheet.</li>
+    </ol>
+    <h3>The formula</h3>
+    <p>
+      <strong>Remaining time = 24 hours − total allocated time.</strong> All values are converted to minutes first (24 hours = 1,440 minutes), so
+      results are exact. If the total is above 1,440 minutes, the calculator reports the excess instead of a negative remaining time.
+    </p>
+  </Fragment>
+
+  <Fragment slot="examples">
+    <h2>Examples</h2>
+    <h3>Example 1: a typical office day</h3>
+    <p>
+      Sleep 8 h, work 8 h, commuting 1 h, meals and cooking 1 h 40 min, chores 45 min, personal care 40 min and exercise 30 min add up to
+      20 h 35 min. That leaves <strong>3 h 25 min</strong> (14.2% of the day) for family, rest and everything else.
+    </p>
+    <h3>Example 2: an over-allocated day</h3>
+    <p>
+      Sleep 8 h, work 10 h, commuting 1 h 30 min, childcare 3 h and chores 2 h add up to 24 h 30 min. The calculator reports that the plan is
+      <strong>30 minutes over</strong> 24 hours — a signal that something has to be shortened, shared or done at the same time.
+    </p>
+    <table>
+      <caption class="sr-only">Example allocation for a typical office day</caption>
+      <thead>
+        <tr><th scope="col">Activity</th><th scope="col">Time</th><th scope="col">Share of 24 h</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Sleep</td><td>8 h</td><td>33.3%</td></tr>
+        <tr><td>Work</td><td>8 h</td><td>33.3%</td></tr>
+        <tr><td>Commuting</td><td>1 h</td><td>4.2%</td></tr>
+        <tr><td>Meals and cooking</td><td>1 h 40 min</td><td>6.9%</td></tr>
+        <tr><td>Chores, personal care, exercise</td><td>1 h 55 min</td><td>8.0%</td></tr>
+        <tr><td>Unallocated</td><td>3 h 25 min</td><td>14.2%</td></tr>
+      </tbody>
+    </table>
+  </Fragment>
+
+  <Fragment slot="details">
+    <h2>Allocation versus a real timetable</h2>
+    <p>
+      A time allocation answers “how much?” — it does not say <em>when</em>. Two activities can share time in reality (listening to a podcast
+      while commuting), which an allocation cannot show. When timing matters, build your day in the
+      <a href="/daily-schedule-planner/">daily schedule planner</a>, which uses start and end times and flags overlaps.
+    </p>
+  </Fragment>
+</CalculatorLayout>
